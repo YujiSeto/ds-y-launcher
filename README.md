@@ -37,7 +37,7 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 
 ## SD Card Installation
 
-1. Download the latest release zip from the [Releases](https://github.com/YujiSeto/pico-launcher/releases) page (or compile from source).
+1. Download the latest release zip from the [Releases](https://github.com/YujiSeto/ds-y-launcher/releases) page (or compile from source).
 2. Copy `LAUNCHER.nds` (or `LAUNCHER_dark.nds` if you prefer the dark icon embedded in the ROM) to the root of your SD card and rename it to **`_picoboot.nds`** (for DSpico).
 3. Copy the `_pico/` folder to the root of your SD card.
 4. Make sure the [Pico Loader](https://github.com/LNH-team/pico-loader) binaries (`aplist.bin`, `savelist.bin`, `picoLoader7.bin`, and `picoLoader9.bin`) are also placed inside `/_pico/`.
@@ -95,8 +95,8 @@ Detailed guides:
 ### Using Docker (Recommended — Linux / macOS / Windows)
 ```bash
 # Clone with submodules
-git clone --recursive https://github.com/YujiSeto/pico-launcher.git
-cd pico-launcher
+git clone --recursive https://github.com/YujiSeto/ds-y-launcher.git
+cd ds-y-launcher
 
 # Standard build (light minimalist DS icon)
 docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make -j4

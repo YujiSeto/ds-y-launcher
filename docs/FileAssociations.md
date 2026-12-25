@@ -1,5 +1,5 @@
 # File Associations
-Pico Launcher supports custom file associations for file extensions other than `.nds`.
+DS Y Launcher supports custom file associations for file extensions other than `.nds`.
 By setting up a file association, files with the specified extension will be opened using the specified DS application.
 The file path is passed via argv.
 

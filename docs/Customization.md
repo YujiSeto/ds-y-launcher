@@ -1,5 +1,5 @@
 # Customization
-Pico Launcher supports custom icons, banners and covers for files and folders by placing files in the right locations on the SD card. They all follow the same folder structure: nds and gba files by game code, user files by filename and folder-level overrides.
+DS Y Launcher supports custom icons, banners and covers for files and folders by placing files in the right locations on the SD card. They all follow the same folder structure: nds and gba files by game code, user files by filename and folder-level overrides.
 
 ## Icons
 Custom icons are `.bmp` files. DS roms already show the icon from their internal banner, so custom icons are mainly useful for GBA roms and other file types.
