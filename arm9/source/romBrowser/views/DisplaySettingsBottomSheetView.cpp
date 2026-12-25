@@ -248,8 +248,10 @@ void DisplaySettingsBottomSheetView::UpdateHintForSelectedItem()
         case ItemStartupFolder:
         {
             const char* cur = _viewModel->GetCurrentFolderPath();
+            const char* colon = cur ? strchr(cur, ':') : nullptr;
+            const char* cleanCur = (colon && colon[1]) ? (colon + 1) : ((cur && cur[0]) ? cur : "/");
             char buf[64];
-            mini_snprintf(buf, sizeof(buf), "A: Set '%s'  |  X: Auto", (cur && cur[0]) ? cur : "/");
+            mini_snprintf(buf, sizeof(buf), "A: Set '%s'  |  X: Auto", cleanCur);
             _hintLabel->SetText(buf);
             break;
         }
@@ -361,8 +363,10 @@ void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
-            const char* curFolder = _viewModel->GetCurrentFolderPath();
-            if (defFolder != nullptr && defFolder[0] != '\0' && strcmp(defFolder, curFolder) == 0)
+            const char* curRaw = _viewModel->GetCurrentFolderPath();
+            const char* colon = curRaw ? strchr(curRaw, ':') : nullptr;
+            const char* curFolder = (colon && colon[1]) ? (colon + 1) : ((curRaw && curRaw[0]) ? curRaw : "/");
+            if (defFolder != nullptr && defFolder[0] != '\0' && strcasecmp(defFolder, curFolder) == 0)
                 _viewModel->ClearDefaultFolder();
             else if (delta < 0)
                 _viewModel->ClearDefaultFolder();
@@ -415,8 +419,10 @@ void DisplaySettingsBottomSheetView::ActivateItem(int itemIdx, int tapX)
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
-            const char* curFolder = _viewModel->GetCurrentFolderPath();
-            if (defFolder != nullptr && defFolder[0] != '\0' && strcmp(defFolder, curFolder) == 0)
+            const char* curRaw = _viewModel->GetCurrentFolderPath();
+            const char* colon = curRaw ? strchr(curRaw, ':') : nullptr;
+            const char* curFolder = (colon && colon[1]) ? (colon + 1) : ((curRaw && curRaw[0]) ? curRaw : "/");
+            if (defFolder != nullptr && defFolder[0] != '\0' && strcasecmp(defFolder, curFolder) == 0)
                 _viewModel->ClearDefaultFolder();
             else
                 _viewModel->SetCurrentFolderAsDefault();

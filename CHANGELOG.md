@@ -1,5 +1,12 @@
 # Changelog
 
+## [v2.0.4] - Games Folder Lock & Clean SD Root Filtering
+
+### Fixed
+- **Stay Inside Games Folder on Back (`B` / Back Arrow):** Pressing `B` or tapping the Back arrow now treats your games folder (e.g. `/roms` or your configured `defaultFolder`) as the library root, allowing subfolder navigation inside it without accidentally backing out into the SD card root (`photo`, `shared2`, `sys`, `sha`, `_picoboot.nds`).
+- **Hide EmuNAND & Launcher System Entries:** Added `_picoboot.nds` and DSi EmuNAND / 3DS CFW system folders (`photo`, `shared1`, `shared2`, `sys`, `sha`, `ticket`, `title`, `import`, `tmp`, `3ds`, `luma`, `gm9`, `Nintendo 3DS`, `boot9strap`) to the browser's hidden system list.
+- **Clean FatFs Drive Prefix Handling:** Stripped FatFs drive prefixes (`fat:`, `sd:`) when comparing folder paths and saving/displaying `Startup Folder`.
+
 ## [v2.0.3] - Dynamic Tools Hub (`/_pico/tools/`) & Streamlined UI
 
 ### Added

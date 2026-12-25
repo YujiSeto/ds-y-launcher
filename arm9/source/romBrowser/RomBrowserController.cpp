@@ -13,6 +13,17 @@
 #include "sfx/UiSfx.h"
 #include "RomBrowserController.h"
 
+namespace
+{
+    const char* stripDrivePrefix(const char* path)
+    {
+        if (path == nullptr || path[0] == '\0')
+            return "/";
+        const char* colon = strchr(path, ':');
+        return (colon != nullptr && colon[1] != '\0') ? (colon + 1) : path;
+    }
+}
+
 RomBrowserController::RomBrowserController(
     IAppSettingsService* appSettingsService, TaskQueueBase* ioTaskQueue,
     TaskQueueBase* bgTaskQueue)
@@ -22,15 +33,22 @@ RomBrowserController::RomBrowserController(
 
 void RomBrowserController::NavigateUp()
 {
-    UiSfx::Play(UiSfx::Sound::Back);
     if (_browseMode != RomBrowserBrowseMode::Folder)
     {
+        UiSfx::Play(UiSfx::Sound::Back);
         _pendingBrowseMode = RomBrowserBrowseMode::Folder;
         StringUtil::Copy(_navigatePath, _lastFolderPath, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
         _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
     }
     else
     {
+        const char* cur = stripDrivePrefix(_lastFolderPath);
+        const char* home = stripDrivePrefix(_homeFolderPath);
+        if (strcasecmp(cur, home) == 0 || strcmp(cur, "/") == 0)
+        {
+            return;
+        }
+        UiSfx::Play(UiSfx::Sound::Back);
         NavigateToPath("..");
     }
 }
@@ -205,7 +223,17 @@ void RomBrowserController::SetShowStatusBar(bool showStatusBar)
 void RomBrowserController::SetDefaultFolder(const char* path)
 {
     UiSfx::Play(UiSfx::Sound::Confirm);
-    _appSettingsService->GetAppSettings().defaultFolder = (path != nullptr) ? path : "";
+    const char* cleanPath = (path != nullptr && path[0] != '\0') ? stripDrivePrefix(path) : "";
+    _appSettingsService->GetAppSettings().defaultFolder = cleanPath;
+    if (cleanPath[0] != '\0')
+    {
+        StringUtil::Copy(_homeFolderPath, cleanPath, sizeof(_homeFolderPath));
+        _homeFolderResolved = true;
+    }
+    else
+    {
+        _homeFolderResolved = false;
+    }
     _saveSettingsPending = true;
 }
 
@@ -223,18 +251,26 @@ void RomBrowserController::Update()
             LOG_DEBUG("RomBrowserState::Start\n");
             const auto& settings = _appSettingsService->GetAppSettings();
             const char* defaultFolder = settings.defaultFolder.GetString();
-            const char* lastUsed = settings.lastUsedFilePath.GetString();
+            const char* rawLastUsed = settings.lastUsedFilePath.GetString();
+            const char* lastUsed = (rawLastUsed[0] != '\0') ? stripDrivePrefix(rawLastUsed) : "";
 
-            if (defaultFolder[0] != '\0' && strcmp(defaultFolder, "/") != 0)
+            if (defaultFolder[0] != '\0')
             {
-                size_t defLen = strlen(defaultFolder);
-                if (strncmp(lastUsed, defaultFolder, defLen) == 0 && lastUsed[defLen] == '/')
+                if (strcmp(defaultFolder, "/") == 0)
                 {
-                    NavigateToPath(lastUsed);
+                    NavigateToPath(lastUsed[0] != '\0' ? lastUsed : "/");
                 }
                 else
                 {
-                    NavigateToPath(defaultFolder);
+                    size_t defLen = strlen(defaultFolder);
+                    if (strncasecmp(lastUsed, defaultFolder, defLen) == 0 && lastUsed[defLen] == '/')
+                    {
+                        NavigateToPath(lastUsed);
+                    }
+                    else
+                    {
+                        NavigateToPath(defaultFolder);
+                    }
                 }
             }
             else
@@ -448,10 +484,16 @@ void RomBrowserController::HandleNavigateTrigger()
         }
         else
         {
-            auto trySelectDefaultFolder = [&]()
+            auto resolveHomeFolder = [&]()
             {
                 auto info = std::make_unique<FILINFO>();
                 const char* configuredDefault = _appSettingsService->GetAppSettings().defaultFolder.GetString();
+                if (configuredDefault != nullptr && strcmp(configuredDefault, "/") == 0)
+                {
+                    StringUtil::Copy(_homeFolderPath, "/", sizeof(_homeFolderPath));
+                    _homeFolderResolved = true;
+                    return;
+                }
                 const char* candidates[] =
                 {
                     configuredDefault,
@@ -468,7 +510,8 @@ void RomBrowserController::HandleNavigateTrigger()
                         continue;
                     if (f_stat(candidate, info.get()) == FR_OK && (info->fattrib & AM_DIR))
                     {
-                        StringUtil::Copy(_navigatePath, candidate, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+                        StringUtil::Copy(_homeFolderPath, candidate, sizeof(_homeFolderPath));
+                        _homeFolderResolved = true;
                         return;
                     }
                 }
@@ -486,10 +529,14 @@ void RomBrowserController::HandleNavigateTrigger()
                         const char* name = info->fname;
                         if (!strcasecmp(name, "_pico") || !strcasecmp(name, "_nds") ||
                             !strcasecmp(name, "System Volume Information") || !strcasecmp(name, "$RECYCLE.BIN") ||
-                            !strcasecmp(name, "3ds") || !strcasecmp(name, "luma") ||
-                            !strcasecmp(name, "gm9") || !strcasecmp(name, "Nintendo 3DS") ||
-                            !strcasecmp(name, "DCIM") || !strcasecmp(name, "cias") ||
-                            !strcasecmp(name, "boot9strap"))
+                            !strcasecmp(name, "photo") || !strcasecmp(name, "shared1") ||
+                            !strcasecmp(name, "shared2") || !strcasecmp(name, "sys") ||
+                            !strcasecmp(name, "sha") || !strcasecmp(name, "ticket") ||
+                            !strcasecmp(name, "title") || !strcasecmp(name, "import") ||
+                            !strcasecmp(name, "tmp") || !strcasecmp(name, "3ds") ||
+                            !strcasecmp(name, "luma") || !strcasecmp(name, "gm9") ||
+                            !strcasecmp(name, "Nintendo 3DS") || !strcasecmp(name, "DCIM") ||
+                            !strcasecmp(name, "cias") || !strcasecmp(name, "boot9strap"))
                             continue;
 
                         char subPath[256];
@@ -515,7 +562,8 @@ void RomBrowserController::HandleNavigateTrigger()
                             if (hasRom)
                             {
                                 f_closedir(rootDir.get());
-                                StringUtil::Copy(_navigatePath, subPath, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+                                StringUtil::Copy(_homeFolderPath, subPath, sizeof(_homeFolderPath));
+                                _homeFolderResolved = true;
                                 return;
                             }
                         }
@@ -523,7 +571,18 @@ void RomBrowserController::HandleNavigateTrigger()
                     f_closedir(rootDir.get());
                 }
 
-                StringUtil::Copy(_navigatePath, "/", sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+                StringUtil::Copy(_homeFolderPath, "/", sizeof(_homeFolderPath));
+                _homeFolderResolved = true;
+            };
+
+            if (!_homeFolderResolved)
+            {
+                resolveHomeFolder();
+            }
+
+            auto trySelectDefaultFolder = [&]()
+            {
+                StringUtil::Copy(_navigatePath, _homeFolderPath, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
             };
 
             if (_navigatePath[0] == '\0')

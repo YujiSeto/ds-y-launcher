@@ -98,6 +98,8 @@ private:
     RomBrowserStateMachine _stateMachine;
     TCHAR _navigatePath[256];
     TCHAR _lastFolderPath[256] = "/";
+    TCHAR _homeFolderPath[256] = "/";
+    bool _homeFolderResolved = false;
     TCHAR _triggerFullPath[256] = { 0 };
     TCHAR* _navigateFileName;
     FileInfo _triggerFileInfo;

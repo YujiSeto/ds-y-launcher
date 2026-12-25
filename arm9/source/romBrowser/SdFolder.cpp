@@ -22,13 +22,29 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
     {
         const FileInfo* file = _files[i];
         const char* name = file->GetFileName();
-        bool isSystemFolder = file->GetFileType()->GetClassification() == FileTypeClassification::Folder &&
+        auto classification = file->GetFileType()->GetClassification();
+        bool isSystemFolder = classification == FileTypeClassification::Folder &&
             (!strcasecmp(name, "_pico") ||
              !strcasecmp(name, "_nds") ||
              !strcasecmp(name, "System Volume Information") ||
-             !strcasecmp(name, "$RECYCLE.BIN"));
-        bool isHidden = name[0] == '.' || file->IsHidden() || isSystemFolder;
-        auto classification = file->GetFileType()->GetClassification();
+             !strcasecmp(name, "$RECYCLE.BIN") ||
+             !strcasecmp(name, "photo") ||
+             !strcasecmp(name, "shared1") ||
+             !strcasecmp(name, "shared2") ||
+             !strcasecmp(name, "sys") ||
+             !strcasecmp(name, "sha") ||
+             !strcasecmp(name, "ticket") ||
+             !strcasecmp(name, "title") ||
+             !strcasecmp(name, "import") ||
+             !strcasecmp(name, "tmp") ||
+             !strcasecmp(name, "3ds") ||
+             !strcasecmp(name, "luma") ||
+             !strcasecmp(name, "gm9") ||
+             !strcasecmp(name, "Nintendo 3DS") ||
+             !strcasecmp(name, "boot9strap"));
+        bool isLauncherSelf = classification != FileTypeClassification::Folder &&
+            !strcasecmp(name, "_picoboot.nds");
+        bool isHidden = name[0] == '.' || file->IsHidden() || isSystemFolder || isLauncherSelf;
         if (classification != FileTypeClassification::Unknown &&
             (!isHidden || filterSortParams.includeHiddenFiles))
         {
