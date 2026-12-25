@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include <memory>
 #include "core/String.h"
 
 /// @brief Manages persistent Favorites (/_pico/favorites.json) and Recent Games (/_pico/recents.json).
@@ -13,6 +14,9 @@ public:
 
     bool IsFavorite(const char* fullPath) const;
     bool ToggleFavorite(const char* fullPath);
+    bool ToggleFavoriteInMemory(const char* fullPath);
+    std::unique_ptr<String<char, 256>[]> SnapshotFavorites(u32& outCount) const;
+    static void SaveFavoritesSnapshot(const String<char, 256>* paths, u32 count);
     void RecordRecent(const char* fullPath);
 
     u32 GetFavoriteCount() const { return _favoriteCount; }

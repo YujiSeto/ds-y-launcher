@@ -30,7 +30,7 @@ public:
         if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
             _cheatListRecycler->Focus(focusManager);
         else
-            focusManager.Focus(_favoriteButton);
+            focusManager.Focus(SharedFromThis());
     }
 
 protected:
@@ -44,9 +44,6 @@ private:
     SharedPtr<RecyclerView> _cheatListRecycler;
     SharedPtr<CheatsAdapter> _cheatsAdapter;
     SharedPtr<IconButton2DView> _upButton;
-    SharedPtr<IconButton2DView> _favoriteButton;
-    u32 _heartIconVramOffset = 0;
-    u32 _heartFilledIconVramOffset = 0;
     const MaterialColorScheme* _materialColorScheme;
     const IFontRepository* _fontRepository;
     IVramManager* _objVramManager = nullptr;
@@ -54,8 +51,6 @@ private:
     CheatListItemView::VramOffsets _vramOffsets;
     u32 _savedVramState = 0;
     const CheatEntry* _currentCheatCategory = nullptr;
-    bool _noCheatsInitialized = false;
-    int _headerFocusId = 0;
 
     CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewModel,
         const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,

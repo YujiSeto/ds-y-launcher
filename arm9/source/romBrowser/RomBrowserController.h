@@ -60,8 +60,9 @@ public:
     u8 GetGameLanguage() const override { return _appSettingsService->GetAppSettings().gameLanguage; }
     void SetGameLanguage(u8 language) override;
 
-    bool IsTriggerFileFavorite() const override { return _triggerIsFavorite; }
-    void ToggleTriggerFileFavorite() override;
+    bool IsFileFavorite(const FileInfo& fileInfo) const override;
+    void ToggleFavorite(const FileInfo& fileInfo) override;
+    u32 GetFavoritesVersion() const override { return _favoritesVersion; }
 
     bool GetShowSplash() const override { return _appSettingsService->GetAppSettings().showSplash; }
     void SetShowSplash(bool showSplash) override;
@@ -109,14 +110,11 @@ private:
     TCHAR _lastFolderPath[256] = "/";
     TCHAR _homeFolderPath[256] = "/";
     bool _homeFolderResolved = false;
-    TCHAR _triggerFullPath[256] = { 0 };
     TCHAR* _navigateFileName;
     FileInfo _triggerFileInfo;
     RomBrowserBrowseMode _browseMode = RomBrowserBrowseMode::Folder;
     RomBrowserBrowseMode _pendingBrowseMode = RomBrowserBrowseMode::Folder;
-    bool _triggerIsFavorite = false;
-    bool _favoritesRefreshPending = false;
-    bool _refreshFavoritesOnBrowser = false;
+    u32 _favoritesVersion = 0;
     QueueTask<void> _navigateTask;
     bool _toolsEmpty = false;
     bool _saveSettingsPending = false;

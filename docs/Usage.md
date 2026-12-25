@@ -4,13 +4,14 @@ This document outlines the controls, hubs, and configuration options of **DS Y L
 
 ## Interface & Controls
 
-From the main screen you can browse your SD card, switch to **Favorites** or **Recent Games**, open **PKMN-Chest**, or adjust system and display settings.
+From the main screen you can browse your SD card, switch to **Favorites**, **Recent Games**, or **Tools**, and adjust system and display settings.
 
 - **D-Pad:** Move the selector.
 - **A:** Open a folder, or launch a game / homebrew.
-- **B:** Go to the parent folder, exit Favorites/Recents, or close a bottom sheet.
+- **B:** Go to the parent folder, exit Favorites/Recents/Tools, or close a bottom sheet.
 - **L and R:** Scroll quickly through long lists.
-- **Y (or Long Press with Touch on a game):** Open the Game Panel in the browser ([Cheats](Cheats.md) and Favorite toggle via **R** or Heart icon).
+- **X:** Add or remove the highlighted game from **Favorites** (a rose-red `♥` badge appears in the top-right corner of the top-screen game card).
+- **Y (or Long Press with Touch on a DS game):** Open the [Cheats](Cheats.md) panel (`/_pico/usrcheat.dat`).
 - **START:** Open or close the **Settings** menu from anywhere in the browser.
 - **App Bar Buttons:**
   - **Back Arrow:** Navigate to parent folder (or return from Favorites/Recents/Tools).

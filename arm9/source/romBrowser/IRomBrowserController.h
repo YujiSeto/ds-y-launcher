@@ -49,8 +49,9 @@ public:
     virtual void SetExitComboKeys(u16 keys) = 0;
     virtual u8 GetGameLanguage() const = 0;
     virtual void SetGameLanguage(u8 language) = 0;
-    virtual bool IsTriggerFileFavorite() const = 0;
-    virtual void ToggleTriggerFileFavorite() = 0;
+    virtual bool IsFileFavorite(const FileInfo& fileInfo) const = 0;
+    virtual void ToggleFavorite(const FileInfo& fileInfo) = 0;
+    virtual u32 GetFavoritesVersion() const = 0;
     virtual bool GetShowSplash() const = 0;
     virtual void SetShowSplash(bool showSplash) = 0;
     virtual bool GetUiSfxEnabled() const = 0;

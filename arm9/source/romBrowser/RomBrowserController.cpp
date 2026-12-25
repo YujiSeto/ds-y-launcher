@@ -114,9 +114,6 @@ void RomBrowserController::ShowGameInfo(const FileInfo& fileInfo)
 {
     UiSfx::Play(UiSfx::Sound::Confirm);
     _triggerFileInfo = FileInfo(fileInfo);
-    BuildFullPath(_triggerFileInfo, _triggerFullPath, sizeof(_triggerFullPath));
-    _triggerIsFavorite = _gameLibraryService.IsFavorite(_triggerFullPath);
-    _favoritesRefreshPending = false;
     _stateMachine.Fire(RomBrowserStateTrigger::ShowGameInfo);
 }
 
@@ -124,31 +121,49 @@ void RomBrowserController::HideGameInfo()
 {
     UiSfx::Play(UiSfx::Sound::Back);
     _stateMachine.Fire(RomBrowserStateTrigger::HideGameInfo);
-    if (_favoritesRefreshPending && _browseMode == RomBrowserBrowseMode::Favorites)
-    {
-        _favoritesRefreshPending = false;
-        _refreshFavoritesOnBrowser = true;
-    }
 }
 
-void RomBrowserController::ToggleTriggerFileFavorite()
+bool RomBrowserController::IsFileFavorite(const FileInfo& fileInfo) const
 {
-    if (_triggerFullPath[0] == '\0')
+    if (_browseMode == RomBrowserBrowseMode::Tools)
+        return false;
+    if (fileInfo.GetFileType()->GetClassification() == FileTypeClassification::Folder)
+        return false;
+
+    char fullPath[256];
+    BuildFullPath(fileInfo, fullPath, sizeof(fullPath));
+    return _gameLibraryService.IsFavorite(fullPath);
+}
+
+void RomBrowserController::ToggleFavorite(const FileInfo& fileInfo)
+{
+    if (_browseMode == RomBrowserBrowseMode::Tools)
+        return;
+    if (fileInfo.GetFileType()->GetClassification() == FileTypeClassification::Folder)
         return;
 
-    _triggerIsFavorite = !_triggerIsFavorite;
-    if (_browseMode == RomBrowserBrowseMode::Favorites)
-    {
-        _favoritesRefreshPending = true;
-    }
-    UiSfx::Play(UiSfx::Sound::Confirm);
+    char fullPath[256];
+    BuildFullPath(fileInfo, fullPath, sizeof(fullPath));
+    if (fullPath[0] == '\0')
+        return;
 
-    String<char, 256> pathCopy(_triggerFullPath);
-    _ioTaskQueue->Enqueue([this, pathCopy] (const vu8& cancelRequested)
+    bool added = _gameLibraryService.ToggleFavoriteInMemory(fullPath);
+    _favoritesVersion++;
+    UiSfx::Play(added ? UiSfx::Sound::Confirm : UiSfx::Sound::Back);
+
+    u32 snapCount = 0;
+    auto snapshot = _gameLibraryService.SnapshotFavorites(snapCount);
+    _ioTaskQueue->Enqueue([snapshot = std::move(snapshot), snapCount] (const vu8& cancelRequested)
     {
-        _gameLibraryService.ToggleFavorite(pathCopy.GetString());
+        GameLibraryService::SaveFavoritesSnapshot(snapshot.get(), snapCount);
         return TaskResult<void>::Completed();
     });
+
+    if (!added && _browseMode == RomBrowserBrowseMode::Favorites)
+    {
+        _pendingBrowseMode = RomBrowserBrowseMode::Favorites;
+        _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
+    }
 }
 
 void RomBrowserController::ShowDisplaySettings()
@@ -327,12 +342,6 @@ void RomBrowserController::Update()
         }
         case RomBrowserState::Browser:
         {
-            if (_refreshFavoritesOnBrowser)
-            {
-                _refreshFavoritesOnBrowser = false;
-                _pendingBrowseMode = RomBrowserBrowseMode::Favorites;
-                _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
-            }
             break;
         }
         case RomBrowserState::LoadingFolder:
@@ -411,7 +420,19 @@ void RomBrowserController::HandleNavigateTrigger()
         }
         if (!_cheatRepository)
         {
-            _cheatRepository = UsrCheatRepositoryFactory().FromUsrCheatDat("/_pico/usrcheat.dat");
+            const char* cheatPaths[] =
+            {
+                "/_pico/usrcheat.dat",
+                "/usrcheat.dat",
+                "/_nds/TWiLightMenu/extras/usrcheat.dat"
+            };
+            UsrCheatRepositoryFactory cheatFactory;
+            for (const char* path : cheatPaths)
+            {
+                _cheatRepository = cheatFactory.FromUsrCheatDat(path);
+                if (_cheatRepository)
+                    break;
+            }
             if (!_cheatRepository)
             {
                 // When usrcheat.dat is not found or cannot be read use a dummy empty cheat repository
@@ -671,8 +692,8 @@ void RomBrowserController::HandleLaunchTrigger()
         else
         {
             UpdateLastUsedFilepath();
-            SetPicoLoaderParams();
             LoadCheats();
+            SetPicoLoaderParams();
         }
         return TaskResult<void>::Completed();
     });

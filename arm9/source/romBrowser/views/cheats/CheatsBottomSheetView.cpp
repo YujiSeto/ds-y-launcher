@@ -8,8 +8,6 @@
 #include "gui/OamBuilder.h"
 #include "folderIcon.h"
 #include "upIcon.h"
-#include "smallHeartIcon.h"
-#include "smallHeartIconFilled.h"
 #include "checkboxChecked.h"
 #include "checkboxUnchecked.h"
 #include "cheatSelector.h"
@@ -28,11 +26,8 @@
 #define DESCRIPTION_LABEL_X         16
 #define DESCRIPTION_LABEL_Y         147
 
-#define UP_BUTTON_X                 180
+#define UP_BUTTON_X                 216
 #define UP_BUTTON_Y                 (TITLE_LABEL_Y - 7)
-
-#define FAVORITE_BUTTON_X           212
-#define FAVORITE_BUTTON_Y           (TITLE_LABEL_Y - 7)
 
 #define LIST_X                      16
 #define LIST_Y                      36
@@ -44,16 +39,11 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
     FocusManager* focusManager)
     : _viewModel(std::move(viewModel))
     , _titleLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Medium11)))
-    , _secondaryLabel(Label2DView::CreateShared(84, 16, 64, fontRepository->GetFont(FontType::Regular10)))
+    , _secondaryLabel(Label2DView::CreateShared(153, 16, 64, fontRepository->GetFont(FontType::Regular10)))
     , _descriptionLabel(Label2DView::CreateShared(224, 16, 256, fontRepository->GetFont(FontType::Medium7_5)))
     , _cheatListRecycler(RecyclerView::CreateShared(
         LIST_X, LIST_Y, LIST_WIDTH, LIST_HEIGHT, RecyclerView::Mode::VerticalList))
     , _upButton(IconButton2DView::CreateShared(
-        IconButtonView::Type::Standard,
-        IconButtonView::State::NoToggle,
-        md::sys::color::surfaceContainerLow,
-        materialColorScheme))
-    , _favoriteButton(IconButton2DView::CreateShared(
         IconButtonView::Type::Standard,
         IconButtonView::State::NoToggle,
         md::sys::color::surfaceContainerLow,
@@ -75,18 +65,6 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
     {
         ((CheatsBottomSheetView*)arg)->_viewModel->NavigateUp();
     }, this);
-    _favoriteButton->SetAction([] (IconButtonView*, void* arg)
-    {
-        auto* self = (CheatsBottomSheetView*)arg;
-        self->_viewModel->ToggleFavorite();
-        if (self->_headerFocusId == 1)
-        {
-            self->_descriptionLabel->SetText(self->_viewModel->IsFavorite()
-                ? u"Remove from Favorites [R]"
-                : u"Add to Favorites [R]");
-        }
-    }, this);
-    AddChildTail(_favoriteButton.GetPointer());
 }
 
 void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
@@ -104,13 +82,8 @@ void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
             = LoadSprite(*objVramManager, checkboxCheckedTiles, checkboxCheckedTilesLen);
         _vramOffsets.cheatSelectorVramOffset
             = LoadSprite(*objVramManager, cheatSelectorTiles, cheatSelectorTilesLen);
-        auto iconButtonVramToken = IconButton2DView::UploadGraphics(*objVramManager);
-        _upButton->SetGraphics(iconButtonVramToken);
+        _upButton->SetGraphics(IconButton2DView::UploadGraphics(*objVramManager));
         _upButton->SetIconVramOffset(LoadSprite(*objVramManager, upIconTiles, upIconTilesLen));
-        _heartIconVramOffset = LoadSprite(*objVramManager, smallHeartIconTiles, smallHeartIconTilesLen);
-        _heartFilledIconVramOffset = LoadSprite(*objVramManager, smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
-        _favoriteButton->SetGraphics(iconButtonVramToken);
-        _favoriteButton->SetIconVramOffset(_viewModel->IsFavorite() ? _heartFilledIconVramOffset : _heartIconVramOffset);
     }
 
     _objVramManager = vramContext.GetObjVramManager();
@@ -139,13 +112,6 @@ void CheatsBottomSheetView::Update()
     _descriptionLabel->SetPosition(DESCRIPTION_LABEL_X, _position.y + DESCRIPTION_LABEL_Y);
     _cheatListRecycler->SetPosition(LIST_X, _position.y + LIST_Y);
     _upButton->SetPosition(UP_BUTTON_X, _position.y + UP_BUTTON_Y);
-    _favoriteButton->SetPosition(FAVORITE_BUTTON_X, _position.y + FAVORITE_BUTTON_Y);
-    _favoriteButton->SetIconVramOffset(_viewModel->IsFavorite() ? _heartFilledIconVramOffset : _heartIconVramOffset);
-    if (_viewModel->GetState() == CheatsViewModel::State::NoCheats && !_noCheatsInitialized)
-    {
-        _noCheatsInitialized = true;
-        _focusManager->Focus(_favoriteButton);
-    }
     if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
     {
         if (!_cheatsAdapter && _objVramManager != nullptr)
@@ -173,27 +139,7 @@ void CheatsBottomSheetView::Update()
     if (selectedItem != _viewModel->GetSelectedItem())
     {
         _viewModel->SetSelectedItem(selectedItem);
-        if (_headerFocusId == 0)
-        {
-            UpdateDescriptionText();
-        }
-    }
-    const View* curFocus = _focusManager->GetCurrentFocus().GetPointer();
-    int headerFocusId = (curFocus == _favoriteButton.GetPointer()) ? 1 : 0;
-
-    if (headerFocusId != _headerFocusId)
-    {
-        _headerFocusId = headerFocusId;
-        if (_headerFocusId == 1)
-        {
-            _descriptionLabel->SetText(_viewModel->IsFavorite()
-                ? u"Remove from Favorites [R]"
-                : u"Add to Favorites [R]");
-        }
-        else if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
-        {
-            UpdateDescriptionText();
-        }
+        UpdateDescriptionText();
     }
 }
 
@@ -274,7 +220,6 @@ void CheatsBottomSheetView::Draw(GraphicsContext& graphicsContext)
         {
             _upButton->Draw(graphicsContext);
         }
-        _favoriteButton->Draw(graphicsContext);
     }
     graphicsContext.SetPriority(oldPrio);
     graphicsContext.ResetClipArea();
@@ -287,24 +232,13 @@ SharedPtr<View> CheatsBottomSheetView::MoveFocus(const SharedPtr<View>& currentF
         return nullptr;
     }
 
-    if (source == _cheatListRecycler.GetPointer() && direction == FocusMoveDirection::Up)
+    if (source == _cheatListRecycler.GetPointer() && direction == FocusMoveDirection::Up && _viewModel->IsInSubCategory())
     {
-        return _viewModel->IsInSubCategory() ? _upButton : _favoriteButton;
+        return _upButton;
     }
-    else if (source == _upButton.GetPointer())
+    else if (source == _upButton.GetPointer() && direction == FocusMoveDirection::Down)
     {
-        if (direction == FocusMoveDirection::Right)
-            return _favoriteButton;
-        else if (direction == FocusMoveDirection::Down)
-            return _cheatListRecycler->MoveFocus(currentFocus, direction, this);
-    }
-    else if (source == _favoriteButton.GetPointer())
-    {
-        if (direction == FocusMoveDirection::Left && _viewModel->IsInSubCategory())
-            return _upButton;
-        else if (direction == FocusMoveDirection::Down &&
-                 _viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
-            return _cheatListRecycler->MoveFocus(currentFocus, direction, this);
+        return _cheatListRecycler->MoveFocus(currentFocus, direction, this);
     }
 
     return nullptr;
@@ -325,17 +259,6 @@ bool CheatsBottomSheetView::HandleInput(const InputProvider& inputProvider, Focu
     else if (inputProvider.Triggered(InputKey::X))
     {
         _viewModel->DisableAllCheats();
-        return true;
-    }
-    else if (inputProvider.Triggered(InputKey::R))
-    {
-        _viewModel->ToggleFavorite();
-        if (_headerFocusId == 1)
-        {
-            _descriptionLabel->SetText(_viewModel->IsFavorite()
-                ? u"Remove from Favorites [R]"
-                : u"Add to Favorites [R]");
-        }
         return true;
     }
     return false;

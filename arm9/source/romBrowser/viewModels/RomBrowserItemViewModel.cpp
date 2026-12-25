@@ -28,11 +28,19 @@ void RomBrowserItemViewModel::ShowGameInfo()
     if (_index >= 0)
     {
         const auto& item = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager().GetItem(_index);
-        const auto* fileType = item.GetFileType();
-        if (fileType == &NdsFileType::sInstance ||
-            (fileType->GetShortName() != nullptr && !strcasecmp(fileType->GetShortName(), "gba")))
+        if (item.GetFileType() == &NdsFileType::sInstance &&
+            _romBrowserController->GetBrowseMode() != RomBrowserBrowseMode::Tools)
         {
             _romBrowserController->ShowGameInfo(item);
         }
+    }
+}
+
+void RomBrowserItemViewModel::ToggleFavorite()
+{
+    if (_index >= 0)
+    {
+        const auto& item = _romBrowserController->GetRomBrowserViewModel()->GetFileInfoManager().GetItem(_index);
+        _romBrowserController->ToggleFavorite(item);
     }
 }

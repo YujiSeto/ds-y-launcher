@@ -378,6 +378,7 @@
     }
 
     .ds-banner-card {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 10px;
@@ -386,6 +387,19 @@
       padding: 8px 10px;
       border: 1px solid var(--border);
     }
+
+    .ds-fav-badge {
+      position: absolute;
+      top: 7px;
+      right: 9px;
+      font-size: 11px;
+      color: #eb5c6e;
+      line-height: 1;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .ds-fav-badge.on { opacity: 1; }
 
     .ds-game-icon {
       width: 34px;
@@ -1077,18 +1091,18 @@
         <div>
           <div class="eyebrow">
             <span class="dot"></span>
-            <span id="releaseBadge">v2.1.0 · Nintendo DS / DSi / New 3DS LL</span>
+            <span id="releaseBadge">v2.1.1 · Nintendo DS / DSi / New 3DS LL</span>
           </div>
           <h1 data-i18n="hero_title">Minimalist DS OS<br/>for your DSpico.</h1>
           <p class="hero-sub" data-i18n="hero_sub">
             Fast 60fps fork of Pico Launcher featuring built-in DS Dark &amp; DS Light mode, a Dynamic Tools Hub, clean games-folder lock, and Pico Loader Enhanced integration.
           </p>
           <div class="cta-row">
-            <a id="heroPackBtn" class="btn btn-primary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/DS_Y_Launcher_DSpico_SD_Pack_v2.1.0.zip">
+            <a id="heroPackBtn" class="btn btn-primary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/DS_Y_Launcher_DSpico_SD_Pack_v2.1.1.zip">
               <span>↓</span>
               <span data-i18n="cta_pack">Download All-in-One SD Pack</span>
             </a>
-            <a id="heroBootBtn" class="btn btn-secondary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/_picoboot.nds">
+            <a id="heroBootBtn" class="btn btn-secondary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/_picoboot.nds">
               <span data-i18n="cta_update">Quick Update (_picoboot.nds)</span>
             </a>
           </div>
@@ -1124,11 +1138,12 @@
                 </div>
                 <div class="ds-banner-card">
                   <div id="dsGameIcon" class="ds-game-icon" style="background:#2d3444;">💎</div>
-                  <div class="ds-game-meta">
+                  <div class="ds-game-meta" style="padding-right:14px;">
                     <div id="dsGameTitle" class="ds-game-title">Pokémon Platinum Version</div>
                     <div id="dsGameSub" class="ds-game-sub">Nintendo · Game Freak</div>
                     <div id="dsGameFile" class="ds-game-file">Pokemon Platinum.nds</div>
                   </div>
+                  <span id="dsFavBadge" class="ds-fav-badge on" title="Favorite (X)">♥</span>
                 </div>
               </div>
             </div>
@@ -1231,7 +1246,7 @@
                 Extract directly to the root of your FAT32 microSD card, drop your games in <code>roms/</code>, and play.
               </p>
               <ul class="dl-list">
-                <li>✓ <code>_picoboot.nds</code> — DS Y Launcher <span class="ver-str">v2.1.0</span> (DS Dark &amp; DS Light built in)</li>
+                <li>✓ <code>_picoboot.nds</code> — DS Y Launcher <span class="ver-str">v2.1.1</span> (DS Dark &amp; DS Light built in)</li>
                 <li>✓ <code>_pico/</code> — Pico Loader Enhanced v1.1.0 + official <code>aplist.bin</code> / <code>savelist.bin</code></li>
                 <li>✓ <code>_pico/tools/pkmn-chest.nds</code> — DSi/3DS fixed continuous build</li>
                 <li>✓ <code>_pico/tools/TwilightBoxart.nds</code> — Wi-Fi cover downloader (v2.4.0)</li>
@@ -1239,9 +1254,9 @@
               </ul>
             </div>
             <div>
-              <a id="cardPackBtn" class="btn btn-primary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/DS_Y_Launcher_DSpico_SD_Pack_v2.1.0.zip">
+              <a id="cardPackBtn" class="btn btn-primary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/DS_Y_Launcher_DSpico_SD_Pack_v2.1.1.zip">
                 <span>↓</span>
-                <span>DS_Y_Launcher_DSpico_SD_Pack_<span class="ver-str">v2.1.0</span>.zip</span>
+                <span>DS_Y_Launcher_DSpico_SD_Pack_<span class="ver-str">v2.1.1</span>.zip</span>
               </a>
             </div>
           </div>
@@ -1260,7 +1275,7 @@
               </ul>
             </div>
             <div>
-              <a id="cardBootBtn" class="btn btn-secondary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/_picoboot.nds">
+              <a id="cardBootBtn" class="btn btn-secondary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/_picoboot.nds">
                 <span>↓</span>
                 <span>_picoboot.nds (~517 KB)</span>
               </a>
@@ -1306,7 +1321,11 @@
                 <span class="kbd">START</span>
               </div>
               <div class="shortcut-item">
-                <span data-i18n="k_cheats">Game Panel (Cheats &amp; Favorite)</span>
+                <span data-i18n="k_fav">Add / remove Favorite (♥ on top screen)</span>
+                <span class="kbd">X</span>
+              </div>
+              <div class="shortcut-item">
+                <span data-i18n="k_cheats">Cheats (/_pico/usrcheat.dat)</span>
                 <span class="kbd">Y</span>
               </div>
               <div class="shortcut-item">
@@ -1517,7 +1536,8 @@
         mac_tip: "<strong>macOS tip:</strong> When updating <code>_pico/</code> in Finder, hold <strong>Option</strong> and click <strong>Merge</strong> so your covers and settings are preserved—or just replace <code>_picoboot.nds</code>.",
         keys_title: "Essential Controls",
         k_settings: "Open / close Settings",
-        k_cheats: "Game Panel (Cheats & Favorite)",
+        k_fav: "Add / remove Favorite (♥ on top screen)",
+        k_cheats: "Cheats (/_pico/usrcheat.dat)",
         k_exit: "Return to Launcher (DS games)",
         k_3ds_home: "Exit DSi-Enhanced / Homebrew (3DS)",
         k_3ds_bright: "3DS Brightness in DS Mode",
@@ -1582,7 +1602,8 @@
         mac_tip: "<strong>Dica no macOS:</strong> ao atualizar <code>_pico/</code> pelo Finder, segure <strong>Option</strong> e clique em <strong>Mesclar</strong> para não perder capas e ajustes — ou substitua só o <code>_picoboot.nds</code>.",
         keys_title: "Atalhos Essenciais",
         k_settings: "Abrir / fechar Configurações",
-        k_cheats: "Painel do jogo (Cheats e Favorito)",
+        k_fav: "Adicionar / remover Favorito (♥ na tela superior)",
+        k_cheats: "Cheats (/_pico/usrcheat.dat)",
         k_exit: "Voltar ao Launcher (jogos de DS)",
         k_3ds_home: "Sair de DSi-Enhanced / Homebrew (3DS)",
         k_3ds_bright: "Brilho no 3DS em modo DS",
@@ -1709,6 +1730,8 @@
       document.getElementById("dsGameTitle").textContent = cur.title;
       document.getElementById("dsGameSub").textContent = cur.sub;
       document.getElementById("dsGameFile").textContent = cur.file;
+      const isFav = state.tab !== "tools" && ITEMS.favorites.some((f) => f.file === cur.file);
+      document.getElementById("dsFavBadge").classList.toggle("on", isFav);
 
       document.querySelectorAll(".ds-tab[data-tab]").forEach((btn) => {
         const t = btn.getAttribute("data-tab");

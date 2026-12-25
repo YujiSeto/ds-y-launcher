@@ -67,6 +67,7 @@ void RomBrowserTopScreenView::Update()
     }
 
     int selectedItem = _viewModel->GetSelectedItem();
+    u32 favoritesVersion = controller->GetFavoritesVersion();
     if (selectedItem != _lastSelectedItem && selectedItem >= 0)
     {
         auto& fileInfoManager = _viewModel->GetFileInfoManager();
@@ -101,8 +102,10 @@ void RomBrowserTopScreenView::Update()
             }
             _fileInfoView->SetIcon(std::move(_selectedFileIcon));
             _fileInfoView->SetFileNameAsync(_viewModel->GetBgTaskQueue(), item.GetFileName(), fileNameAsTitle);
+            _fileInfoView->SetFavorite(controller->IsFileFavorite(item));
 
             _lastSelectedItem = selectedItem;
+            _lastFavoritesVersion = favoritesVersion;
 
             auto cover = fileInfoManager.GetFileCover(selectedItem);
             if (cover.IsValid())
@@ -111,6 +114,16 @@ void RomBrowserTopScreenView::Update()
                 _coverGraphicsUploaded = false;
             }
         }
+    }
+    else if (selectedItem >= 0 && selectedItem == _lastSelectedItem && favoritesVersion != _lastFavoritesVersion)
+    {
+        const auto& item = _viewModel->GetFileInfoManager().GetItem(selectedItem);
+        _fileInfoView->SetFavorite(controller->IsFileFavorite(item));
+        _lastFavoritesVersion = favoritesVersion;
+    }
+    else if (selectedItem < 0)
+    {
+        _fileInfoView->SetFavorite(false);
     }
     ViewContainer::Update();
 }

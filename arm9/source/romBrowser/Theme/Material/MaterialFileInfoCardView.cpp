@@ -6,6 +6,7 @@
 #include "core/math/RgbMixer.h"
 #include "core/math/ColorConverter.h"
 #include "iconCell.h"
+#include "smallHeartIconFilled.h"
 #include "gui/palette/GradientPalette.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
@@ -13,7 +14,7 @@
 
 MaterialFileInfoCardView::MaterialFileInfoCardView(const MaterialColorScheme* materialColorScheme,
     const IFontRepository* fontRepository)
-    : _firstLine(Label2DView::CreateShared(168, 16, 128, fontRepository->GetFont(FontType::Medium11)))
+    : _firstLine(Label2DView::CreateShared(150, 16, 128, fontRepository->GetFont(FontType::Medium11)))
     , _secondLine(Label2DView::CreateShared(168, 16, 128, fontRepository->GetFont(FontType::Regular10)))
     , _thirdLine(Label2DView::CreateShared(168, 16, 128, fontRepository->GetFont(FontType::Regular10)))
     , _filenameLabelView(Label2DView::CreateShared(220, 16, 256, fontRepository->GetFont(FontType::Medium7_5)))
@@ -35,6 +36,9 @@ void MaterialFileInfoCardView::InitVram(const VramContext& vramContext)
     {
         _iconCellVramOffset = objVramManager->Alloc(iconCellTilesLen);
         dma_ntrCopy32(3, iconCellTiles, objVramManager->GetVramAddress(_iconCellVramOffset), iconCellTilesLen);
+
+        _favoriteHeartVramOffset = objVramManager->Alloc(smallHeartIconFilledTilesLen);
+        dma_ntrCopy32(3, smallHeartIconFilledTiles, objVramManager->GetVramAddress(_favoriteHeartVramOffset), smallHeartIconFilledTilesLen);
     }
 }
 
@@ -79,5 +83,16 @@ void MaterialFileInfoCardView::Draw(GraphicsContext& graphicsContext)
     if (_icon)
     {
         _icon->Draw(graphicsContext, fgColor);
+    }
+
+    if (_isFavorite)
+    {
+        u32 heartPlttRow = graphicsContext.GetPaletteManager().AllocRow(
+            GradientPalette(bgColor, Rgb<8, 8, 8>(235, 92, 110)));
+        gfx_oam_entry_t* heartOam = graphicsContext.GetOamManager().AllocOams(1);
+        OamBuilder::OamWithSize<16, 16>(_position.x + 224, _position.y + 124, _favoriteHeartVramOffset >> 7)
+            .WithPalette16(heartPlttRow)
+            .WithPriority(2)
+            .Build(heartOam[0]);
     }
 }

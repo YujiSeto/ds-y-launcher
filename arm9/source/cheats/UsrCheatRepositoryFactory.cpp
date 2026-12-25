@@ -10,9 +10,22 @@ std::unique_ptr<UsrCheatRepository> UsrCheatRepositoryFactory::FromUsrCheatDat(c
     auto file = std::make_unique<File>();
     if (file->Open(usrCheatDatPath, FA_READ | FA_WRITE) != FR_OK)
     {
-        LOG_ERROR("Failed to open %s\n", usrCheatDatPath);
-        return nullptr;
+        // Retry after clearing Read-Only attribute if present (common on files copied from Windows/ZIPs)
+        f_chmod(usrCheatDatPath, 0, AM_RDO);
+        if (file->Open(usrCheatDatPath, FA_READ | FA_WRITE) != FR_OK &&
+            file->Open(usrCheatDatPath, FA_READ) != FR_OK)
+        {
+            LOG_ERROR("Failed to open %s\n", usrCheatDatPath);
+            return nullptr;
+        }
     }
+
+    auto clusterTable = std::make_unique<DWORD[]>(128);
+    if (file->CreateClusterTable(clusterTable.get(), sizeof(DWORD) * 128) != FR_OK)
+    {
+        clusterTable.reset();
+    }
+    file->Rewind();
 
     char header[12];
     if (!file->ReadExact(header, sizeof(header)))
@@ -83,5 +96,6 @@ std::unique_ptr<UsrCheatRepository> UsrCheatRepositoryFactory::FromUsrCheatDat(c
             return a.headerCrc32 < b.headerCrc32;
         });
 
-    return std::make_unique<UsrCheatRepository>(std::move(file), std::move(indices), numberOfIndices);
+    return std::make_unique<UsrCheatRepository>(
+        std::move(file), std::move(indices), numberOfIndices, std::move(clusterTable));
 }

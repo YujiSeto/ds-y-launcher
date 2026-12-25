@@ -58,7 +58,12 @@ public:
     {
         clusterTable[0] = byteSize / sizeof(DWORD);
         _file.cltbl = clusterTable;
-        return f_lseek(&_file, CREATE_LINKMAP);
+        FRESULT res = f_lseek(&_file, CREATE_LINKMAP);
+        if (res != FR_OK)
+        {
+            _file.cltbl = 0;
+        }
+        return res;
     }
 
     File() { }

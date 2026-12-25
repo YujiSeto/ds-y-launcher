@@ -30,7 +30,7 @@
 ## SD Card Installation (DSpico)
 
 ### Option A — All-in-One DSpico SD Pack *(Recommended for First-Time Setup)*
-1. Download **`DS_Y_Launcher_DSpico_SD_Pack_v2.1.0.zip`** from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest) (or via the [website](https://yujiseto.github.io/ds-y-launcher/)).
+1. Download **`DS_Y_Launcher_DSpico_SD_Pack_v2.1.1.zip`** from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest) (or via the [website](https://yujiseto.github.io/ds-y-launcher/)).
 2. Extract everything directly to the root of your FAT32 microSD card.
    *(Already includes `_picoboot.nds`, Pico Loader Enhanced `v1.1.0` + `aplist.bin` / `savelist.bin`, fixed **PKMN-Chest** `git` build, **TwilightBoxart** Wi-Fi Cover Downloader, and an empty `roms/` folder!)*
 3. Copy your `.nds` games into `roms/`, insert the microSD into your DSpico, and play!
@@ -72,7 +72,8 @@
 | **A / Tap** | Open folder or launch game / tool |
 | **B / Back Arrow** | Go up inside your games folder, exit Favorites/Recents/Tools, or close panels |
 | **L / R** | Fast scroll in large game lists |
-| **Y / Long Press (Touch)** | Open Game Panel in the browser (**Cheats** & **Favorite** `R`) |
+| **X** | Add / remove the selected game from **Favorites** (displays a `♥` badge on the top-screen game card) |
+| **Y / Long Press (Touch)** | Open **Cheats** (`/_pico/usrcheat.dat`) for the selected Nintendo DS game |
 | **START / Gear** | Open **Settings** (`Appearance`, `Layout`, `Sorting`, `Status Bar`, `Splash`, `UI Sound`, `Games Folder`, `In-Game Exit`, `Game Lang`) |
 | **App Bar `♥` / `🕒` / `🔧`** | Toggle **Favorites**, **Recent Games**, or **Tools** (`/_pico/tools/`) |
 | **In-Game (`L+R+Right+SEL`)** | Hold ~1s inside DS games to return to DS Y Launcher *(requires Pico Loader Enhanced, included in SD Pack; customizable in Settings)* |

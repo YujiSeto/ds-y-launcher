@@ -32,7 +32,7 @@ bool GameLibraryService::IsFavorite(const char* fullPath) const
     return false;
 }
 
-bool GameLibraryService::ToggleFavorite(const char* fullPath)
+bool GameLibraryService::ToggleFavoriteInMemory(const char* fullPath)
 {
     if (!fullPath || fullPath[0] == '\0')
         return false;
@@ -46,7 +46,6 @@ bool GameLibraryService::ToggleFavorite(const char* fullPath)
                 _favorites[j] = _favorites[j + 1];
             }
             _favoriteCount--;
-            SavePathList(FAVORITES_JSON_PATH, _favorites.data(), _favoriteCount);
             return false;
         }
     }
@@ -54,10 +53,34 @@ bool GameLibraryService::ToggleFavorite(const char* fullPath)
     if (_favoriteCount < MaxFavorites)
     {
         _favorites[_favoriteCount++] = fullPath;
-        SavePathList(FAVORITES_JSON_PATH, _favorites.data(), _favoriteCount);
         return true;
     }
     return false;
+}
+
+std::unique_ptr<String<char, 256>[]> GameLibraryService::SnapshotFavorites(u32& outCount) const
+{
+    outCount = _favoriteCount;
+    if (outCount == 0)
+        return nullptr;
+    auto snapshot = std::make_unique<String<char, 256>[]>(outCount);
+    for (u32 i = 0; i < outCount; i++)
+    {
+        snapshot[i] = _favorites[i];
+    }
+    return snapshot;
+}
+
+void GameLibraryService::SaveFavoritesSnapshot(const String<char, 256>* paths, u32 count)
+{
+    SavePathList(FAVORITES_JSON_PATH, paths, count);
+}
+
+bool GameLibraryService::ToggleFavorite(const char* fullPath)
+{
+    bool added = ToggleFavoriteInMemory(fullPath);
+    SavePathList(FAVORITES_JSON_PATH, _favorites.data(), _favoriteCount);
+    return added;
 }
 
 void GameLibraryService::RecordRecent(const char* fullPath)

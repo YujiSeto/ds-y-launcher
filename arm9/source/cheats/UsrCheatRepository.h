@@ -9,14 +9,17 @@ class UsrCheatRepository : public ICheatRepository
 {
 public:
     UsrCheatRepository(std::unique_ptr<File> usrCheatDatFile,
-        std::unique_ptr<usr_cheat_index_entry_t[]> sortedIndices, u32 numberOfIndices)
-        : _usrCheatFile(std::move(usrCheatDatFile))
+        std::unique_ptr<usr_cheat_index_entry_t[]> sortedIndices, u32 numberOfIndices,
+        std::unique_ptr<DWORD[]> clusterTable = nullptr)
+        : _clusterTable(std::move(clusterTable))
+        , _usrCheatFile(std::move(usrCheatDatFile))
         , _sortedIndices(std::move(sortedIndices)), _numberOfIndices(numberOfIndices) { }
 
     std::unique_ptr<GameCheats> GetCheatsForGame(const FastFileRef& romFile) const override;
     void UpdateEnabledCheatsForGame(const std::unique_ptr<GameCheats>& cheats) const override;
 
 private:
+    std::unique_ptr<DWORD[]> _clusterTable;
     std::unique_ptr<File> _usrCheatFile;
     std::unique_ptr<usr_cheat_index_entry_t[]> _sortedIndices;
     u32 _numberOfIndices;

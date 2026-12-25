@@ -94,7 +94,8 @@ private:
     SharedPtr<Label2DView> _secondLine;
     SharedPtr<Label2DView> _thirdLine;
     SharedPtr<Label2DView> _filenameLabelView;
-    u32 _iconCellVramOffset;
+    u32 _iconCellVramOffset = 0;
+    u32 _favoriteHeartVramOffset = 0;
     const MaterialColorScheme* _materialColorScheme;
 
     MaterialFileInfoCardView(const MaterialColorScheme* materialColorScheme,

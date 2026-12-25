@@ -24,19 +24,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           path: |
-            _pico/
             _picoboot.nds
             icon.bmp
             icon_dark.bmp
           name: DS_Y_Launcher
-      - name: Package for release
-        run: |
-          mkdir -p DS_Y_Launcher
-          cp -r _pico/ _picoboot.nds icon.bmp icon_dark.bmp DS_Y_Launcher/
-          cd DS_Y_Launcher && zip -r ../DS_Y_Launcher.zip *
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
             _picoboot.nds
-            DS_Y_Launcher.zip
