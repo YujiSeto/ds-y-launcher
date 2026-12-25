@@ -15,6 +15,7 @@ public:
         , _usrCheatFile(std::move(usrCheatDatFile))
         , _sortedIndices(std::move(sortedIndices)), _numberOfIndices(numberOfIndices) { }
 
+    bool HasCheatDatabase() const override { return _numberOfIndices > 0; }
     std::unique_ptr<GameCheats> GetCheatsForGame(const FastFileRef& romFile) const override;
     void UpdateEnabledCheatsForGame(const std::unique_ptr<GameCheats>& cheats) const override;
 

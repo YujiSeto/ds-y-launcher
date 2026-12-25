@@ -5,6 +5,8 @@
 class EmptyCheatRepository : public ICheatRepository
 {
 public:
+    bool HasCheatDatabase() const override { return false; }
+
     std::unique_ptr<GameCheats> GetCheatsForGame(const FastFileRef& romFile) const override
     {
         return nullptr;

@@ -1091,18 +1091,18 @@
         <div>
           <div class="eyebrow">
             <span class="dot"></span>
-            <span id="releaseBadge">v2.1.1 · Nintendo DS / DSi / New 3DS LL</span>
+            <span id="releaseBadge">v2.1.2 · Nintendo DS / DSi / New 3DS LL</span>
           </div>
           <h1 data-i18n="hero_title">Minimalist DS OS<br/>for your DSpico.</h1>
           <p class="hero-sub" data-i18n="hero_sub">
             Fast 60fps fork of Pico Launcher featuring built-in DS Dark &amp; DS Light mode, a Dynamic Tools Hub, clean games-folder lock, and Pico Loader Enhanced integration.
           </p>
           <div class="cta-row">
-            <a id="heroPackBtn" class="btn btn-primary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/DS_Y_Launcher_DSpico_SD_Pack_v2.1.1.zip">
+            <a id="heroPackBtn" class="btn btn-primary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.2/DS_Y_Launcher_DSpico_SD_Pack_v2.1.2.zip">
               <span>↓</span>
               <span data-i18n="cta_pack">Download All-in-One SD Pack</span>
             </a>
-            <a id="heroBootBtn" class="btn btn-secondary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/_picoboot.nds">
+            <a id="heroBootBtn" class="btn btn-secondary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.2/_picoboot.nds">
               <span data-i18n="cta_update">Quick Update (_picoboot.nds)</span>
             </a>
           </div>
@@ -1246,17 +1246,18 @@
                 Extract directly to the root of your FAT32 microSD card, drop your games in <code>roms/</code>, and play.
               </p>
               <ul class="dl-list">
-                <li>✓ <code>_picoboot.nds</code> — DS Y Launcher <span class="ver-str">v2.1.1</span> (DS Dark &amp; DS Light built in)</li>
+                <li>✓ <code>_picoboot.nds</code> — DS Y Launcher <span class="ver-str">v2.1.2</span> (DS Dark &amp; DS Light built in)</li>
                 <li>✓ <code>_pico/</code> — Pico Loader Enhanced v1.1.0 + official <code>aplist.bin</code> / <code>savelist.bin</code></li>
                 <li>✓ <code>_pico/tools/pkmn-chest.nds</code> — DSi/3DS fixed continuous build</li>
                 <li>✓ <code>_pico/tools/TwilightBoxart.nds</code> — Wi-Fi cover downloader (v2.4.0)</li>
+                <li>✓ <code>_pico/tools/GodMode9i.nds</code> — File &amp; <code>.sav</code> backup manager (v3.10.0)</li>
                 <li>✓ <code>roms/</code> — ready for your Nintendo DS games</li>
               </ul>
             </div>
             <div>
-              <a id="cardPackBtn" class="btn btn-primary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/DS_Y_Launcher_DSpico_SD_Pack_v2.1.1.zip">
+              <a id="cardPackBtn" class="btn btn-primary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.2/DS_Y_Launcher_DSpico_SD_Pack_v2.1.2.zip">
                 <span>↓</span>
-                <span>DS_Y_Launcher_DSpico_SD_Pack_<span class="ver-str">v2.1.1</span>.zip</span>
+                <span>DS_Y_Launcher_DSpico_SD_Pack_<span class="ver-str">v2.1.2</span>.zip</span>
               </a>
             </div>
           </div>
@@ -1275,7 +1276,7 @@
               </ul>
             </div>
             <div>
-              <a id="cardBootBtn" class="btn btn-secondary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.1/_picoboot.nds">
+              <a id="cardBootBtn" class="btn btn-secondary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.2/_picoboot.nds">
                 <span>↓</span>
                 <span>_picoboot.nds (~517 KB)</span>
               </a>
@@ -1306,7 +1307,8 @@
     ├── savelist.bin
     ├── <b>tools/</b>                 ← Appears in Tools (🔧)
     │   ├── pkmn-chest.nds
-    │   └── TwilightBoxart.nds
+    │   ├── TwilightBoxart.nds
+    │   └── GodMode9i.nds
     └── covers/user/           ← Auto-filled via Wi-Fi</pre>
             <p style="font-size:0.82rem;color:var(--ink-muted);margin-top:12px;" data-i18n="mac_tip">
               <strong>macOS tip:</strong> When updating <code>_pico/</code> in Finder, hold <strong>Option</strong> and click <strong>Merge</strong> so your covers and settings are preserved—or just replace <code>_picoboot.nds</code>.
@@ -1697,7 +1699,8 @@
       ],
       tools: [
         { emoji: "🔴", short: "PKMN-Chest", title: "PKMN-Chest (Gen 3-5)", sub: "Universal-Team", file: "/_pico/tools/pkmn-chest.nds", bg: "#3a252a" },
-        { emoji: "🖼️", short: "Boxart", title: "TwilightBoxart DS/DSi", sub: "Wi-Fi Cover Downloader", file: "/_pico/tools/TwilightBoxart.nds", bg: "#262f3b" }
+        { emoji: "🖼️", short: "Boxart", title: "TwilightBoxart DS/DSi", sub: "Wi-Fi Cover Downloader", file: "/_pico/tools/TwilightBoxart.nds", bg: "#262f3b" },
+        { emoji: "💾", short: "GodMode9i", title: "GodMode9i v3.10.0", sub: "File & Save (.sav) Manager", file: "/_pico/tools/GodMode9i.nds", bg: "#26332e" }
       ]
     };
 

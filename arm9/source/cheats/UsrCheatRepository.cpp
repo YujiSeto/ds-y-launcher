@@ -136,7 +136,11 @@ const usr_cheat_index_entry_t* UsrCheatRepository::FindIndex(u32 gameCode, u32 h
 {
     if (_numberOfIndices != 0)
     {
-        const auto index = std::lower_bound(_sortedIndices.get(), _sortedIndices.get() + _numberOfIndices, gameCode,
+        const auto begin = _sortedIndices.get();
+        const auto end = begin + _numberOfIndices;
+
+        // 1. Exact match (gameCode + headerCrc32) for unmodified retail ROMs
+        const auto index = std::lower_bound(begin, end, gameCode,
             [headerCrc32] (const usr_cheat_index_entry_t& entry, u32 value)
             {
                 if (entry.gameCode != value)
@@ -147,11 +151,23 @@ const usr_cheat_index_entry_t* UsrCheatRepository::FindIndex(u32 gameCode, u32 h
                 return entry.headerCrc32 < headerCrc32;
             });
 
-        if (index != _sortedIndices.get() + _numberOfIndices &&
+        if (index != end &&
             index->gameCode == gameCode &&
             index->headerCrc32 == headerCrc32)
         {
             return index;
+        }
+
+        // 2. Fallback to gameCode-only match (supports translated / patched ROMs & ROM hacks)
+        const auto byGameCode = std::lower_bound(begin, end, gameCode,
+            [] (const usr_cheat_index_entry_t& entry, u32 value)
+            {
+                return entry.gameCode < value;
+            });
+
+        if (byGameCode != end && byGameCode->gameCode == gameCode)
+        {
+            return byGameCode;
         }
     }
 

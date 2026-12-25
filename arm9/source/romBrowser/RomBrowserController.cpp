@@ -112,6 +112,11 @@ void RomBrowserController::HidePkmnChestNotFound()
 
 void RomBrowserController::ShowGameInfo(const FileInfo& fileInfo)
 {
+    if (!_cheatRepository || !_cheatRepository->HasCheatDatabase())
+    {
+        UiSfx::Play(UiSfx::Sound::Back);
+        return;
+    }
     UiSfx::Play(UiSfx::Sound::Confirm);
     _triggerFileInfo = FileInfo(fileInfo);
     _stateMachine.Fire(RomBrowserStateTrigger::ShowGameInfo);

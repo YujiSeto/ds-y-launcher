@@ -30,9 +30,9 @@
 ## SD Card Installation (DSpico)
 
 ### Option A — All-in-One DSpico SD Pack *(Recommended for First-Time Setup)*
-1. Download **`DS_Y_Launcher_DSpico_SD_Pack_v2.1.1.zip`** from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest) (or via the [website](https://yujiseto.github.io/ds-y-launcher/)).
+1. Download **`DS_Y_Launcher_DSpico_SD_Pack_v2.1.2.zip`** from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest) (or via the [website](https://yujiseto.github.io/ds-y-launcher/)).
 2. Extract everything directly to the root of your FAT32 microSD card.
-   *(Already includes `_picoboot.nds`, Pico Loader Enhanced `v1.1.0` + `aplist.bin` / `savelist.bin`, fixed **PKMN-Chest** `git` build, **TwilightBoxart** Wi-Fi Cover Downloader, and an empty `roms/` folder!)*
+   *(Already includes `_picoboot.nds`, Pico Loader Enhanced `v1.1.0` + `aplist.bin` / `savelist.bin`, fixed **PKMN-Chest** `git` build, **TwilightBoxart** Wi-Fi Cover Downloader, **GodMode9i** save/file manager, and an empty `roms/` folder!)*
 3. Copy your `.nds` games into `roms/`, insert the microSD into your DSpico, and play!
 
 ### Option B — Quick Launcher Update *(Already Have `_pico/` Configured)*
@@ -50,7 +50,8 @@
 │   ├── picoLoader9.bin         (included in SD Pack — Pico Loader Enhanced)
 │   ├── tools/
 │   │   ├── pkmn-chest.nds      (included in SD Pack — DSi/3DS fixed git build)
-│   │   └── TwilightBoxart.nds  (included in SD Pack — Wi-Fi cover downloader)
+│   │   ├── TwilightBoxart.nds  (included in SD Pack — Wi-Fi cover downloader)
+│   │   └── GodMode9i.nds       (included in SD Pack — file & .sav backup manager)
 │   ├── covers/user/            (auto-filled by TwilightBoxart over Wi-Fi)
 │   ├── settings.json           (auto-generated)
 │   ├── favorites.json          (auto-generated)
@@ -132,4 +133,5 @@ DS Y Launcher is a fork of [LNH-team/pico-launcher](https://github.com/LNH-team/
 - **Pico Loader Enhanced (In-Game Exit & API v4):** [@rasalopa](https://github.com/rasalopa/pico-loader) *(Zlib)*
 - **PKMN-Chest:** [Universal-Team](https://github.com/Universal-Team/pkmn-chest) *(GPL-3.0)*
 - **TwilightBoxart (DS/DSi Wi-Fi Cover Downloader):** [@KirovAir](https://github.com/KirovAir/TwilightBoxart) *(GPL-3.0)*
+- **GodMode9i (File & Save Manager):** [DS-Homebrew](https://github.com/DS-Homebrew/GodMode9i) *(GPL-3.0)*
 - **Base Icons:** [icons8](https://icons8.com/)

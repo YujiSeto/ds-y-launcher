@@ -27,10 +27,7 @@ public:
 
     void Focus(FocusManager& focusManager) override
     {
-        if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
-            _cheatListRecycler->Focus(focusManager);
-        else
-            focusManager.Focus(SharedFromThis());
+        _cheatListRecycler->Focus(focusManager);
     }
 
 protected:

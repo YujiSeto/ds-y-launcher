@@ -8,6 +8,9 @@ class ICheatRepository
 public:
     virtual ~ICheatRepository() { }
 
+    /// @brief Returns true when a valid cheat database (usrcheat.dat) is loaded.
+    virtual bool HasCheatDatabase() const = 0;
+
     /// @brief Gets the available cheats for the given \p romFile.
     /// @param romFile Reference to the rom file.
     /// @return A unique pointer to the found cheats, or an empty unique pointer when no cheats were found.
