@@ -1,72 +1,66 @@
 # DS Y Launcher
 
-**DS Y Launcher** is a **turbo-charged fork** of [Pico Launcher](https://github.com/LNH-team/pico-launcher) by the **LNH Team**, built as a fast, modern, native-feeling **Nintendo DSi / DS OS** front-end for [Pico Loader](https://github.com/LNH-team/pico-loader) and the **DSpico** flashcart (on Nintendo DS, DS Lite, DSi, and 3DS / New 3DS LL).
+[![Website](https://img.shields.io/badge/Website-ds--y--launcher-18191c?style=for-the-badge&logo=nintendods&logoColor=white)](https://yujiseto.github.io/ds-y-launcher/)
+[![Latest Release](https://img.shields.io/github/v/release/YujiSeto/ds-y-launcher?style=for-the-badge&color=4c566a)](https://github.com/YujiSeto/ds-y-launcher/releases/latest)
+[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/YujiSeto)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-yujiseto-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/yujiseto)
 
-It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Design 3 engine, while supercharging it with classic **Nintendo DSi OS** features, dynamic dark mode, Favorites & Recent Games hubs, synthesized UI sound effects, on-screen system settings, and built-in **PKMN-Chest** Pokémon save editor integration.
+**DS Y Launcher** is a minimalist, modern **Nintendo DSi / DS OS** front-end for **DSpico** flashcards (on Nintendo DS, DS Lite, DSi, and 3DS / New 3DS LL), forked from [Pico Launcher](https://github.com/LNH-team/pico-launcher) by the **LNH Team**.
 
----
-
-## What's New in DS Y Launcher (Turbo-Charged Over Pico Launcher)
-
-### Native Nintendo DSi / DS OS Experience
-- **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
-- **Favorites & Recent Games Hubs:** Pin up to 32 favorite games across any subfolder (`/_pico/favorites.json`) and automatically track your last 16 played titles in most-recently-used order (`/_pico/recents.json`), accessible right from the App Bar (`♥` and `🕒` buttons) with full cover art, animated DSi icons, and cheat support.
-- **Hardware UI Sound Effects (SFX):** Subtle Nintendo DSi-inspired cursor clicks, confirm chimes, back swooshes, and launch arpeggios synthesized on ARM9 and played over dedicated ARM7 PCM hardware channel 2 without interfering with `.bcstm` background music.
-- **Minimalist Settings Menu (`START` or Gear):** Clean, labeled scrollable Settings sheet (9 options across 2 neat pages) to toggle **Appearance (`Dark / Light`)**, **Layout**, **Sorting**, **Status Bar**, **Boot Splash**, **UI Sound**, **Games Folder**, **In-Game Exit** combo, and **Game Language** (for [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases)).
-- **Dynamic Tools Hub (`/_pico/tools/`):** Tap the **Tools** (wrench) button on the App Bar to view and launch any `.nds` homebrew utility placed in `/_pico/tools/` (e.g., `pkmn-chest.nds`, `TwilightBoxart-DS-DSi.nds` for Wi-Fi cover downloading, `GodMode9i.nds`, etc.) with real icons and banners—without overwriting `lastUsedFilePath` or polluting Recent Games.
-- **Smart Games Folder Lock & Clean Browser:** Automatically opens your games folder (`/roms`, `/games`, `/nds`, or auto-detected) and keeps the Back button / `B` cleanly inside it while hiding internal system/EmuNAND folders (`_pico`, `_nds`, `photo`, `shared2`, `sys`, `sha`, `_picoboot.nds`, etc.).
-
-### Minimalist DS Dark & DS Light Mode
-- **One-Tap Dark / Light Switching:** Built-in minimalist monochrome **`DS Dark`** (default) and **`DS Light`** themes switch seamlessly right from **Settings → Appearance** in ~0.25s without replaying the boot splash or swapping `_picoboot.nds`.
-- **Automatic Dark/Light Splash & Fades:** Boot splash and screen transitions automatically match your active Dark or Light appearance.
-- **Single Unified ROM:** Ships one clean `LAUNCHER.nds` (with the minimalist dark Nintendo DS icon) plus both `icon.bmp` and `icon_dark.bmp` for optional custom 3DS HOME Menu Hybrid firmware ([docs/Custom3DSIcon.md](docs/Custom3DSIcon.md)).
-
-### Dynamic Tools Hub (`/_pico/tools/`)
-- **Drop-In Utility Folder:** Place any `.nds` utility inside `/_pico/tools/`—such as [PKMN-Chest (`git` build)](https://github.com/Universal-Team/pkmn-chest/releases/tag/git) or [TwilightBoxart-DS-DSi.nds](https://github.com/KirovAir/TwilightBoxart/releases/latest) (Wi-Fi cover downloader)—and access them anytime from the **Tools** button on the App Bar.
-- **Clean Separation from Games:** Launching tools preserves your `lastUsedFilePath`, skips Recent Games tracking, and clears active game cheat buffers automatically.
+🌐 **Official Website & Interactive Preview:** https://yujiseto.github.io/ds-y-launcher/
 
 ---
 
-## Core Inherited Features from Pico Launcher
-- Fast booting of retail NDS games, DSiWare, and homebrew via [Pico Loader](https://github.com/LNH-team/pico-loader)
-- Four display modes: Horizontal Icon Grid, Vertical Icon Grid, Banner List, and Coverflow
-- [File associations](docs/FileAssociations.md) (launch GBA, GB/GBC, NES, SNES, etc. directly via emulators)
-- [Custom Icons, Animated Banners & Covers](docs/Customization.md)
-- [Material Design 3 & Custom Themes + `.bcstm` Background Music](docs/Themes.md)
-- [Action Replay Cheats (`usrcheat.dat`)](docs/Cheats.md)
+## Highlights
+
+### Minimalist DS Dark & DS Light OS
+- **One-Tap `Dark / Light` Mode (`Settings → Appearance`):** Built-in monochrome **`DS Dark`** (default) and **`DS Light`** themes live right inside `_picoboot.nds`—switch instantly in ~0.25s without replaying the boot splash, without needing `_pico/themes/` on your SD card, and without ever swapping ROM files.
+- **Clean Top Status Bar:** Displays your console profile name (from `PersonalData`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator via ARM7).
+- **Minimalist Settings Menu (`START` or Gear):** Clean 2-page labeled list (no mystery icons) to toggle **Appearance (`Dark / Light`)**, **Layout**, **Sorting**, **Status Bar**, **Boot Splash**, **UI Sound**, **Games Folder**, **In-Game Exit** combo, and **Game Language**.
+- **Active App Bar Highlights & Hardware UI SFX:** Tactile synthesized cursor clicks, confirm chimes, back swooshes, and launch arpeggios played over ARM7 PCM channel 2 alongside active tab highlighting.
+
+### Smart Library, Hubs & Tools
+- **Favorites & Recent Games Hubs:** Pin up to 32 favorite games (`/_pico/favorites.json`) and track your last 16 played games (`/_pico/recents.json`) right from the App Bar (`♥` and `🕒`).
+- **Dynamic Tools Hub (`/_pico/tools/`):** Tap the **Wrench (`Tools`)** button on the App Bar to view and launch any `.nds` utility placed in `/_pico/tools/` (e.g. **PKMN-Chest**, **TwilightBoxart** Wi-Fi Cover Downloader, **GodMode9i**) with real icons and banners—without overwriting your last game or polluting Recent Games.
+- **Games Folder Lock & Clean Browser:** Automatically opens your games folder (`/roms`, `/games`, `/nds`, or auto-detected) and keeps the Back arrow / `B` cleanly inside your library while hiding internal system/EmuNAND entries (`_pico`, `_nds`, `_picoboot.nds`, `photo`, `shared2`, `sys`, `sha`, etc.).
+- **Pico Loader Enhanced Support:** Configure your **In-Game Exit** return-to-launcher combo (e.g. `L+R+Right+SELECT`) and force **Game Language** (great for Japanese New 3DS LL systems) directly in Settings when using [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases).
 
 ---
 
-## SD Card Installation
+## SD Card Installation (DSpico)
 
-1. Download the latest release zip from the [Releases](https://github.com/YujiSeto/ds-y-launcher/releases) page (or compile from source).
-2. Copy `LAUNCHER.nds` to the root of your SD card and rename it to **`_picoboot.nds`** (for DSpico).
-3. Copy the `_pico/` folder to the root of your SD card *(on macOS, merge rather than replacing so you keep existing covers/settings)*.
-4. Place the [Pico Loader](https://github.com/LNH-team/pico-loader) or [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases) binaries (`aplist.bin`, `savelist.bin`, `patchlist.bin`, `picoLoader7.bin`, `picoLoader9.bin`) inside `/_pico/`.
-5. *(Optional — Tools)* Copy any `.nds` utilities into `/_pico/tools/` so they appear under the **Tools** button on the App Bar, for example:
-   - [PKMN-Chest (`git` Continuous Build)](https://github.com/Universal-Team/pkmn-chest/releases/tag/git) *(use the `git` build on DSi / 3DS — see [PkmnChest.md](docs/PkmnChest.md))*
-   - [TwilightBoxart-DS-DSi.nds](https://github.com/KirovAir/TwilightBoxart/releases/latest) *(downloads all game covers over Wi-Fi straight into `/_pico/covers/user/`)*
-6. *(Optional — Modded 3DS / New 3DS LL)* Follow [docs/Custom3DSIcon.md](docs/Custom3DSIcon.md) to replace the default *"Nintendo DS Demonstration"* cartridge banner on your 3DS HOME Menu with the minimalist Nintendo DS icon (`icon.bmp` or `icon_dark.bmp`).
+### Option A — All-in-One DSpico SD Pack *(Recommended for First-Time Setup)*
+1. Download **`DS_Y_Launcher_DSpico_SD_Pack_v2.1.0.zip`** from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest) (or via the [website](https://yujiseto.github.io/ds-y-launcher/)).
+2. Extract everything directly to the root of your FAT32 microSD card.
+   *(Already includes `_picoboot.nds`, Pico Loader Enhanced `v1.1.0` + `aplist.bin` / `savelist.bin`, fixed **PKMN-Chest** `git` build, **TwilightBoxart** Wi-Fi Cover Downloader, and an empty `roms/` folder!)*
+3. Copy your `.nds` games into `roms/`, insert the microSD into your DSpico, and play!
+
+### Option B — Quick Launcher Update *(Already Have `_pico/` Configured)*
+1. Download **`_picoboot.nds`** directly from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest).
+2. Copy `_picoboot.nds` to the root of your microSD card, replacing the old one.
+   *(Because `DS Dark` and `DS Light` are built into `_picoboot.nds`, your existing covers, favorites, recents, and tools stay untouched—you can even delete `_pico/themes/` if you don't use custom third-party themes!)*
 
 ```text
 .
 ├── _pico/
-│   ├── themes/
-│   │   ├── ds_dark/
-│   │   └── ds_light/
+│   ├── aplist.bin              (included in SD Pack)
+│   ├── savelist.bin            (included in SD Pack)
+│   ├── patchlist.bin           (included in SD Pack — Pico Loader Enhanced)
+│   ├── picoLoader7.bin         (included in SD Pack — Pico Loader Enhanced)
+│   ├── picoLoader9.bin         (included in SD Pack — Pico Loader Enhanced)
 │   ├── tools/
-│   │   ├── pkmn-chest.nds      (optional — use latest git build on DSi/3DS)
-│   │   └── TwilightBoxart.nds  (optional — on-console Wi-Fi cover downloader)
-│   ├── aplist.bin
-│   ├── savelist.bin
-│   ├── patchlist.bin
-│   ├── picoLoader7.bin
-│   ├── picoLoader9.bin
+│   │   ├── pkmn-chest.nds      (included in SD Pack — DSi/3DS fixed git build)
+│   │   └── TwilightBoxart.nds  (included in SD Pack — Wi-Fi cover downloader)
+│   ├── covers/user/            (auto-filled by TwilightBoxart over Wi-Fi)
 │   ├── settings.json           (auto-generated)
 │   ├── favorites.json          (auto-generated)
 │   └── recents.json            (auto-generated)
-└── _picoboot.nds
+├── roms/                       (put your .nds games here)
+└── _picoboot.nds               (DS Y Launcher — ready to boot!)
 ```
+
+> [!TIP]
+> **Updating on macOS:** When copying `_pico/` in Finder, always hold **Option** and choose **Merge** (never **Replace**) so you don't wipe existing covers or settings—or simply update `_picoboot.nds` alone.
 
 ---
 
@@ -75,23 +69,23 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 | Input | Action |
 |---|---|
 | **D-Pad / Stylus** | Navigate games, folders, and toolbar buttons |
-| **A / Tap** | Open folder or launch game / homebrew |
-| **B / Back Icon** | Go to parent folder, exit Favorites/Recents, or close panel |
-| **L / R** | Fast scroll in large folders |
-| **Y / Long Press (Touch)** | Open Game Panel in the browser (Cheats & Favorite toggle `R`) |
-| **START / App Bar Gear** | Open **Settings** (Appearance Dark/Light, Layout, Sorting, System, In-Game Exit, Game Language) |
-| **App Bar `♥` / `🕒`** | Toggle **Favorites** or **Recent Games** view |
-| **App Bar Wrench** | Open **Tools** hub (lists all `.nds` utilities installed in `/_pico/tools/`) |
+| **A / Tap** | Open folder or launch game / tool |
+| **B / Back Arrow** | Go up inside your games folder, exit Favorites/Recents/Tools, or close panels |
+| **L / R** | Fast scroll in large game lists |
+| **Y / Long Press (Touch)** | Open Game Panel in the browser (**Cheats** & **Favorite** `R`) |
+| **START / Gear** | Open **Settings** (`Appearance`, `Layout`, `Sorting`, `Status Bar`, `Splash`, `UI Sound`, `Games Folder`, `In-Game Exit`, `Game Lang`) |
+| **App Bar `♥` / `🕒` / `🔧`** | Toggle **Favorites**, **Recent Games**, or **Tools** (`/_pico/tools/`) |
+| **In-Game (`L+R+Right+SEL`)** | Hold ~1s inside DS games to return to DS Y Launcher *(requires Pico Loader Enhanced, included in SD Pack; customizable in Settings)* |
 
 > [!NOTE]
-> - **Returning to DSpico from a running DS game:** [Pico Loader](https://github.com/LNH-team/pico-loader) does not yet support in-game soft reset / return-to-loader in retail DS games. On a **Nintendo 3DS / New 3DS LL**, press the **HOME** button to close DS mode and relaunch DSpico.
-> - **3DS Screen Brightness:** On a 3DS / New 3DS LL, you can always change brightness inside any DS/DSi app using the native shortcut: press **HOME**, then hold **START** + **D-Pad Up / Down**.
+> - **DSi-Enhanced Games & Homebrew on 3DS / New 3DS LL:** In-Game Exit applies to standard DS games; for DSi-Enhanced games in DSi mode (e.g. Pokémon Black/White/B2/W2) or homebrew (`pkmn-chest`), press the **HOME** button on 3DS to exit and reopen DSpico.
+> - **3DS Screen Brightness:** Inside any DS/DSi app on 3DS / New 3DS LL, press **HOME** → hold **START** + **D-Pad Up / Down**.
 
 Detailed guides:
 - [Usage & Settings](docs/Usage.md)
-- [PKMN-Chest Integration](docs/PkmnChest.md)
+- [Tools & PKMN-Chest Guide](docs/PkmnChest.md)
 - [Custom 3DS HOME Menu Icon (DSpico Hybrid Firmware)](docs/Custom3DSIcon.md)
-- [Themes & Background Music](docs/Themes.md)
+- [Custom Themes & Background Music](docs/Themes.md)
 - [Custom Icons, Banners & Covers](docs/Customization.md)
 - [File Associations](docs/FileAssociations.md)
 - [Cheats](docs/Cheats.md)
@@ -106,7 +100,7 @@ Detailed guides:
 git clone --recursive https://github.com/YujiSeto/ds-y-launcher.git
 cd ds-y-launcher
 
-# Standard build (minimalist dark DS icon)
+# Build _picoboot.nds (minimalist dark DS icon)
 docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make -j4
 
 # Optional: build with the light minimalist DS icon
@@ -115,8 +109,16 @@ docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make LIG
 
 ### Using Local BlocksDS
 1. Install [BlocksDS](https://blocksds.skylyrac.net/docs/setup/).
-2. Run `make` (or `make DARK_ICON=1` for the dark icon).
-3. Copy the resulting `LAUNCHER.nds` to your SD card as `_picoboot.nds`.
+2. Run `make` to produce `_picoboot.nds`.
+
+---
+
+## Support the Project
+
+If **DS Y Launcher** made your Nintendo DS / DSi / 3DS experience cleaner and faster, consider supporting ongoing development:
+
+- 💖 **[GitHub Sponsors — @YujiSeto](https://github.com/sponsors/YujiSeto)**
+- ☕ **[Buy Me a Coffee — buymeacoffee.com/yujiseto](https://buymeacoffee.com/yujiseto)**
 
 ---
 
@@ -125,6 +127,8 @@ docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make LIG
 DS Y Launcher is a fork of [LNH-team/pico-launcher](https://github.com/LNH-team/pico-launcher), licensed under the **Zlib License** (see [LICENSE.txt](LICENSE.txt) and the `licenses/` directory).
 
 - **Original Pico Launcher & Pico Loader (LNH Team):** [@Gericom](https://github.com/Gericom), [@XLuma](https://github.com/XLuma), [@Dartz150](https://github.com/Dartz150), [@lifehackerhansol](https://github.com/lifehackerhansol)
-- **DS Y Launcher Enhancements:** [@YujiSeto](https://github.com/YujiSeto)
-- **PKMN-Chest:** [Universal-Team](https://github.com/Universal-Team/pkmn-chest)
+- **DS Y Launcher:** [@YujiSeto](https://github.com/YujiSeto)
+- **Pico Loader Enhanced (In-Game Exit & API v4):** [@rasalopa](https://github.com/rasalopa/pico-loader) *(Zlib)*
+- **PKMN-Chest:** [Universal-Team](https://github.com/Universal-Team/pkmn-chest) *(GPL-3.0)*
+- **TwilightBoxart (DS/DSi Wi-Fi Cover Downloader):** [@KirovAir](https://github.com/KirovAir/TwilightBoxart) *(GPL-3.0)*
 - **Base Icons:** [icons8](https://icons8.com/)

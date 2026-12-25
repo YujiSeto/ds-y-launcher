@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DS Y Launcher — Minimalist Nintendo DS / DSi OS for DSpico</title>
+  <meta name="description" content="A minimalist, modern Nintendo DS / DSi OS front-end for DSpico flashcards on DS, DSi, and New 3DS LL. Built-in DS Dark & DS Light mode, Dynamic Tools Hub, and Pico Loader Enhanced integration." />
+  <meta property="og:title" content="DS Y Launcher — Minimalist DS OS for DSpico" />
+  <meta property="og:description" content="Instant DS Dark / DS Light mode, Dynamic Tools Hub, Games Folder Lock, and Pico Loader Enhanced support for Nintendo DS, DSi, and New 3DS LL." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://yujiseto.github.io/ds-y-launcher/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <style>
+    :root {
+      --bg: #0d0e11;
+      --bg-elev: #15171c;
+      --bg-elev-2: #1d2027;
+      --bg-pill: #232730;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --ink: #eef0f4;
+      --ink-muted: #939aa8;
+      --ink-subtle: #666d7a;
+      --accent: #d4dae6;
+      --accent-ink: #101216;
+      --ds-shell: #17191f;
+      --ds-bezel: #0b0c0f;
+      --ds-screen-bg: #17181c;
+      --ds-card: #24272f;
+      --ds-card-sel: #343946;
+      --ds-sheet: #1f2229;
+      --ds-text: #eceff5;
+      --ds-sub: #8e96a6;
+      --ds-accent: #cbd2df;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      --coffee: #ffdd00;
+      --sponsor: #ea4aaa;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f6f8;
+      --bg-elev: #ffffff;
+      --bg-elev-2: #eef0f4;
+      --bg-pill: #e6e9f0;
+      --border: rgba(16, 20, 28, 0.09);
+      --border-strong: rgba(16, 20, 28, 0.18);
+      --ink: #14161a;
+      --ink-muted: #586070;
+      --ink-subtle: #808896;
+      --accent: #181b22;
+      --accent-ink: #f7f8fa;
+      --ds-shell: #eaedf2;
+      --ds-bezel: #dcdfe6;
+      --ds-screen-bg: #f4f5f8;
+      --ds-card: #e5e8ef;
+      --ds-card-sel: #d4d9e4;
+      --ds-sheet: #ffffff;
+      --ds-text: #16191f;
+      --ds-sub: #666e7d;
+      --ds-accent: #2c3444;
+      --shadow: 0 24px 60px rgba(20, 24, 34, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      font-size: 0.98rem;
+    }
+
+    .brand svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elev-2);
+    }
+
+    .sponsor-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--sponsor) 40%, var(--border));
+      background: color-mix(in srgb, var(--sponsor) 12%, var(--bg-elev));
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .sponsor-pill:hover { transform: translateY(-1px); border-color: var(--sponsor); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 550;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 4.4vw, 3.45rem);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+
+    .hero-sub {
+      font-size: 1.06rem;
+      color: var(--ink-muted);
+      max-width: 490px;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.15s, background 0.2s, border-color 0.2s, opacity 0.2s;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elev);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover { background: var(--bg-elev-2); }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.82rem;
+      color: var(--ink-subtle);
+    }
+
+    .hero-meta a { color: var(--ink-muted); text-decoration: underline; text-underline-offset: 3px; }
+    .hero-meta a:hover { color: var(--ink); }
+
+    /* Interactive Nintendo DS Dual-Screen Mockup */
+    .ds-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ds-device {
+      width: 100%;
+      max-width: 344px;
+      background: var(--ds-shell);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ds-hinge {
+      height: 10px;
+      margin: 10px -6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(255,255,255,0.06), rgba(0,0,0,0.28));
+      border: 1px solid var(--border);
+    }
+
+    .ds-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--ds-screen-bg);
+      border: 2px solid var(--ds-bezel);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 11px;
+      color: var(--ds-text);
+      user-select: none;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .ds-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 20px;
+      padding: 0 9px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ds-sub);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ds-statusbar.hidden { display: none; }
+
+    .ds-status-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+    }
+
+    .batt {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5px;
+      padding: 2px;
+      border: 1px solid var(--ds-sub);
+      border-radius: 2px;
+    }
+
+    .batt span { width: 3px; height: 6px; background: var(--ds-text); border-radius: 0.5px; }
+
+    .ds-top-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: calc(100% - 20px);
+      padding: 10px 12px 10px;
+    }
+
+    .ds-statusbar.hidden + .ds-top-body { height: 100%; }
+
+    .ds-cover-area {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ds-cover-box {
+      width: 96px;
+      height: 86px;
+      border-radius: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: -0.02em;
+      text-align: center;
+      padding: 8px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .ds-banner-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ds-card);
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+    }
+
+    .ds-game-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ds-game-meta { min-width: 0; }
+    .ds-game-title { font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ds-game-sub { font-size: 9.5px; color: var(--ds-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ds-game-file { font-family: var(--font-mono); font-size: 8.5px; color: var(--ds-sub); opacity: 0.85; }
+
+    /* Bottom screen */
+    .ds-appbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ds-appbar-group { display: flex; gap: 4px; }
+
+    .ds-tab {
+      width: 28px;
+      height: 26px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ds-sub);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .ds-tab:hover { background: var(--ds-card); color: var(--ds-text); }
+    .ds-tab.active { background: var(--ds-card-sel); color: var(--ds-text); }
+
+    .ds-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .ds-tile {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: var(--ds-card);
+      border: 1.5px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--ds-text);
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+
+    .ds-tile:hover { transform: scale(1.03); }
+    .ds-tile.selected {
+      background: var(--ds-card-sel);
+      border-color: var(--ds-accent);
+    }
+
+    .ds-tile .emoji { font-size: 17px; }
+    .ds-tile .short { font-size: 8.5px; color: var(--ds-sub); font-weight: 600; }
+
+    .ds-sheet {
+      position: absolute;
+      inset: 22px 0 0 0;
+      background: var(--ds-sheet);
+      border-top-left-radius: 14px;
+      border-top-right-radius: 14px;
+      border-top: 1px solid var(--border-strong);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transform: translateY(105%);
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ds-sheet.open { transform: translateY(0); }
+
+    .ds-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .ds-sheet-title { font-weight: 700; font-size: 12px; }
+
+    .ds-sheet-page {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--ds-accent);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .ds-sheet-list { display: flex; flex-direction: column; gap: 3px; }
+
+    .ds-sheet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 10.5px;
+      color: var(--ds-sub);
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .ds-sheet-row:hover, .ds-sheet-row.active {
+      background: var(--ds-card-sel);
+      color: var(--ds-text);
+    }
+
+    .ds-sheet-val { font-weight: 650; color: var(--ds-accent); font-family: var(--font-mono); font-size: 9.5px; }
+
+    .ds-sheet-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--ds-sub);
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ds-caption {
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      text-align: center;
+    }
+
+    /* Sections */
+    section {
+      padding: 68px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .section-head {
+      margin-bottom: 36px;
+      max-width: 600px;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-subtle);
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--ink-muted);
+      font-size: 0.98rem;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .card:hover { border-color: var(--border-strong); }
+
+    .card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+    }
+
+    /* Downloads */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .dl-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .dl-card.featured {
+      border-color: var(--border-strong);
+      background: linear-gradient(160deg, var(--bg-elev-2), var(--bg-elev));
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      background: var(--bg-pill);
+      color: var(--ink);
+      margin-bottom: 12px;
+    }
+
+    .dl-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .dl-list code, code {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-elev-2);
+      color: var(--ink);
+    }
+
+    /* SD Layout & Controls */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    pre.tree {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.65;
+      color: var(--ink-muted);
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      overflow-x: auto;
+    }
+
+    pre.tree b { color: var(--ink); font-weight: 600; }
+
+    .shortcut-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 650;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Support */
+    .support-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .support-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .support-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
+
+    .support-card.coffee:hover { border-color: var(--coffee); }
+    .support-card.github:hover { border-color: var(--sponsor); }
+
+    .support-badge {
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .support-badge.coffee { background: var(--coffee); color: #121212; }
+    .support-badge.github { background: var(--sponsor); color: #ffffff; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--ink-subtle);
+      font-size: 0.83rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 880px) {
+      .hero-grid, .features-grid, .dl-grid, .two-col, .support-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+      .hero { padding: 40px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="currentColor" opacity="0.12"/>
+          <rect x="14" y="10" width="36" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="3.2"/>
+          <rect x="12" y="31" width="40" height="3" rx="1.5" fill="currentColor" opacity="0.55"/>
+          <rect x="14" y="36" width="36" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="3.2"/>
+        </svg>
+        <span>DS Y Launcher</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#features" data-i18n="nav_features">Features</a>
+        <a href="#download" data-i18n="nav_download">Download</a>
+        <a href="#setup" data-i18n="nav_setup">SD Setup</a>
+        <a href="#support" data-i18n="nav_support">Support</a>
+        <a href="https://github.com/YujiSeto/ds-y-launcher" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="langToggle" class="icon-btn" title="Switch language">PT</button>
+        <button id="themeToggle" class="icon-btn" title="Toggle DS Dark / DS Light">
+          <span id="themeIcon">◐</span>
+          <span id="themeLabel">DS Dark</span>
+        </button>
+        <a class="sponsor-pill" href="https://buymeacoffee.com/yujiseto" target="_blank" rel="noopener">
+          <span>☕</span>
+          <span data-i18n="nav_sponsor">Support</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none;">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="dot"></span>
+            <span id="releaseBadge">v2.1.0 · Nintendo DS / DSi / New 3DS LL</span>
+          </div>
+          <h1 data-i18n="hero_title">Minimalist DS OS<br/>for your DSpico.</h1>
+          <p class="hero-sub" data-i18n="hero_sub">
+            Fast 60fps fork of Pico Launcher featuring built-in DS Dark &amp; DS Light mode, a Dynamic Tools Hub, clean games-folder lock, and Pico Loader Enhanced integration.
+          </p>
+          <div class="cta-row">
+            <a id="heroPackBtn" class="btn btn-primary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/DS_Y_Launcher_DSpico_SD_Pack_v2.1.0.zip">
+              <span>↓</span>
+              <span data-i18n="cta_pack">Download All-in-One SD Pack</span>
+            </a>
+            <a id="heroBootBtn" class="btn btn-secondary" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/_picoboot.nds">
+              <span data-i18n="cta_update">Quick Update (_picoboot.nds)</span>
+            </a>
+          </div>
+          <div class="hero-meta">
+            <span>Zlib Open Source</span>
+            <span>·</span>
+            <a href="https://github.com/YujiSeto/ds-y-launcher/releases/latest" target="_blank" rel="noopener" data-i18n="meta_releases">All Releases</a>
+            <span>·</span>
+            <a href="https://github.com/sponsors/YujiSeto" target="_blank" rel="noopener">GitHub Sponsors</a>
+            <span>·</span>
+            <a href="https://buymeacoffee.com/yujiseto" target="_blank" rel="noopener">Buy Me a Coffee</a>
+          </div>
+        </div>
+
+        <!-- Interactive Dual-Screen DS Preview -->
+        <div class="ds-wrap">
+          <div class="ds-device" aria-label="Interactive DS Y Launcher Dual Screen Preview">
+            <!-- Top Screen -->
+            <div class="ds-screen">
+              <div id="dsStatusBar" class="ds-statusbar">
+                <span id="dsBarTitle">Yuji</span>
+                <div class="ds-status-right">
+                  <span id="dsClock">25/12 18:58</span>
+                  <span class="batt" aria-label="Battery full"><span></span><span></span><span></span><span></span></span>
+                </div>
+              </div>
+              <div class="ds-top-body">
+                <div class="ds-cover-area">
+                  <div id="dsCoverBox" class="ds-cover-box" style="background:#262b38;color:#eef0f5;">
+                    <span id="dsCoverEmoji" style="font-size:24px;">💎</span>
+                    <span id="dsCoverTitle">Pokémon Platinum</span>
+                  </div>
+                </div>
+                <div class="ds-banner-card">
+                  <div id="dsGameIcon" class="ds-game-icon" style="background:#2d3444;">💎</div>
+                  <div class="ds-game-meta">
+                    <div id="dsGameTitle" class="ds-game-title">Pokémon Platinum Version</div>
+                    <div id="dsGameSub" class="ds-game-sub">Nintendo · Game Freak</div>
+                    <div id="dsGameFile" class="ds-game-file">Pokemon Platinum.nds</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ds-hinge"></div>
+
+            <!-- Bottom Screen -->
+            <div class="ds-screen">
+              <div class="ds-appbar">
+                <div class="ds-appbar-group">
+                  <button class="ds-tab" data-tab="games" title="Games">←</button>
+                  <button class="ds-tab" data-tab="favorites" title="Favorites">♥</button>
+                  <button class="ds-tab" data-tab="recents" title="Recents">🕒</button>
+                </div>
+                <div class="ds-appbar-group">
+                  <button class="ds-tab" data-tab="tools" title="Tools (/_pico/tools/)">🔧</button>
+                  <button class="ds-tab" id="dsSettingsBtn" title="Settings (START)">⚙</button>
+                </div>
+              </div>
+
+              <div id="dsGrid" class="ds-grid"></div>
+
+              <!-- Slide-up Settings Sheet -->
+              <div id="dsSheet" class="ds-sheet">
+                <div>
+                  <div class="ds-sheet-head">
+                    <span class="ds-sheet-title">Settings</span>
+                    <button id="dsSheetPageBtn" class="ds-sheet-page">1 / 2  v</button>
+                  </div>
+                  <div id="dsSheetList" class="ds-sheet-list"></div>
+                </div>
+                <div class="ds-sheet-foot">
+                  <span id="dsSheetHint">Switch minimalist DS Dark / DS Light mode</span>
+                  <button id="dsSheetClose" style="background:none;border:none;color:var(--ds-accent);font-weight:700;cursor:pointer;font-size:9.5px;">B · Close</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="ds-caption" data-i18n="ds_caption">Interactive preview — click games, Tools (🔧), or Settings (⚙) to test DS Dark / DS Light live.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="feat_kicker">Designed for Daily Play</div>
+          <h2 data-i18n="feat_title">Clean, fast, zero clutter.</h2>
+          <p class="section-desc" data-i18n="feat_desc">Everything keeps Pico Launcher's instant boot speed and 60fps fluidity, refined into a calm monochrome DS OS.</p>
+        </div>
+        <div class="features-grid">
+          <div class="card">
+            <div class="card-icon">◐</div>
+            <h3 data-i18n="f1_t">Instant DS Dark &amp; DS Light</h3>
+            <p data-i18n="f1_d">Both monochrome themes live right inside _picoboot.nds. Toggle Dark or Light in Settings in ~0.25s without swapping files or even needing a themes folder.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔧</div>
+            <h3 data-i18n="f2_t">Dynamic Tools Hub</h3>
+            <p data-i18n="f2_d">Drop any .nds utility (PKMN-Chest, TwilightBoxart Wi-Fi cover downloader, GodMode9i) into /_pico/tools/ and launch it cleanly with its real icon and banner.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">📁</div>
+            <h3 data-i18n="f3_t">Games Folder Lock</h3>
+            <p data-i18n="f3_d">Boots straight into your games folder (/roms) and keeps Back/B inside your library—hiding EmuNAND clutter (photo, shared2, sys, sha) and _picoboot.nds.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">↺</div>
+            <h3 data-i18n="f4_t">Pico Loader Enhanced</h3>
+            <p data-i18n="f4_d">Pick your In-Game Exit return combo (e.g. L+R+Right+SEL) and force DS Game Language (ideal for Japanese New 3DS LL) right inside Settings.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">♥</div>
+            <h3 data-i18n="f5_t">Favorites, Recents &amp; SFX</h3>
+            <p data-i18n="f5_d">Pin up to 32 favorites, access your last 16 played titles, and enjoy subtle synthesized DSi-style UI clicks on ARM7 without interfering with BGM.</p>
+          </div>
+          <div class="card">
+            <div class="card-icon">🔋</div>
+            <h3 data-i18n="f6_t">Clean Top Status Bar</h3>
+            <p data-i18n="f6_d">Displays your console profile name, live RTC date &amp; 24-hour clock, and real-time ARM7 hardware battery level via uncached DSi/DS shared memory.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="dl_kicker">Ready to Boot</div>
+          <h2 data-i18n="dl_title">Choose your download.</h2>
+          <p class="section-desc" data-i18n="dl_desc">First time setting up your DSpico? Grab the All-in-One SD Pack. Already configured? Drop in _picoboot.nds alone.</p>
+        </div>
+
+        <div class="dl-grid">
+          <div class="card dl-card featured">
+            <div>
+              <span class="tag" data-i18n="dl_recommended">Recommended · First Setup</span>
+              <h3>All-in-One DSpico SD Pack</h3>
+              <p style="color:var(--ink-muted);font-size:0.9rem;margin-top:6px;" data-i18n="dl_pack_desc">
+                Extract directly to the root of your FAT32 microSD card, drop your games in <code>roms/</code>, and play.
+              </p>
+              <ul class="dl-list">
+                <li>✓ <code>_picoboot.nds</code> — DS Y Launcher <span class="ver-str">v2.1.0</span> (DS Dark &amp; DS Light built in)</li>
+                <li>✓ <code>_pico/</code> — Pico Loader Enhanced v1.1.0 + official <code>aplist.bin</code> / <code>savelist.bin</code></li>
+                <li>✓ <code>_pico/tools/pkmn-chest.nds</code> — DSi/3DS fixed continuous build</li>
+                <li>✓ <code>_pico/tools/TwilightBoxart.nds</code> — Wi-Fi cover downloader (v2.4.0)</li>
+                <li>✓ <code>roms/</code> — ready for your Nintendo DS games</li>
+              </ul>
+            </div>
+            <div>
+              <a id="cardPackBtn" class="btn btn-primary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/DS_Y_Launcher_DSpico_SD_Pack_v2.1.0.zip">
+                <span>↓</span>
+                <span>DS_Y_Launcher_DSpico_SD_Pack_<span class="ver-str">v2.1.0</span>.zip</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="card dl-card">
+            <div>
+              <span class="tag" data-i18n="dl_quick">Quick Update</span>
+              <h3>_picoboot.nds</h3>
+              <p style="color:var(--ink-muted);font-size:0.9rem;margin-top:6px;" data-i18n="dl_boot_desc">
+                Already have <code>_pico/</code>, covers, and favorites on your SD card? Replace only this single file at the root—zero renaming required.
+              </p>
+              <ul class="dl-list">
+                <li>✓ Already named <code>_picoboot.nds</code></li>
+                <li>✓ Built-in DS Dark &amp; DS Light themes</li>
+                <li>✓ Keeps all covers, favorites &amp; settings untouched</li>
+              </ul>
+            </div>
+            <div>
+              <a id="cardBootBtn" class="btn btn-secondary" style="width:100%;" href="https://github.com/YujiSeto/ds-y-launcher/releases/download/v2.1.0/_picoboot.nds">
+                <span>↓</span>
+                <span>_picoboot.nds (~517 KB)</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="setup_kicker">SD Card Structure &amp; Shortcuts</div>
+          <h2 data-i18n="setup_title">Simple layout, effortless controls.</h2>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h3 style="margin-bottom:12px;" data-i18n="sd_tree_title">microSD Root Layout</h3>
+            <pre class="tree"><b>/</b>
+├── <b>_picoboot.nds</b>              ← DS Y Launcher
+├── <b>roms/</b>                      ← Your .nds games
+└── <b>_pico/</b>
+    ├── picoLoader7.bin        ← Pico Loader Enhanced
+    ├── picoLoader9.bin
+    ├── patchlist.bin
+    ├── aplist.bin
+    ├── savelist.bin
+    ├── <b>tools/</b>                 ← Appears in Tools (🔧)
+    │   ├── pkmn-chest.nds
+    │   └── TwilightBoxart.nds
+    └── covers/user/           ← Auto-filled via Wi-Fi</pre>
+            <p style="font-size:0.82rem;color:var(--ink-muted);margin-top:12px;" data-i18n="mac_tip">
+              <strong>macOS tip:</strong> When updating <code>_pico/</code> in Finder, hold <strong>Option</strong> and click <strong>Merge</strong> so your covers and settings are preserved—or just replace <code>_picoboot.nds</code>.
+            </p>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:12px;" data-i18n="keys_title">Essential Controls</h3>
+            <div class="shortcut-list">
+              <div class="shortcut-item">
+                <span data-i18n="k_settings">Open / close Settings</span>
+                <span class="kbd">START</span>
+              </div>
+              <div class="shortcut-item">
+                <span data-i18n="k_cheats">Game Panel (Cheats &amp; Favorite)</span>
+                <span class="kbd">Y</span>
+              </div>
+              <div class="shortcut-item">
+                <span data-i18n="k_exit">Return to Launcher (DS games)</span>
+                <span class="kbd">L + R + → + SEL</span>
+              </div>
+              <div class="shortcut-item">
+                <span data-i18n="k_3ds_home">Exit DSi-Enhanced / Homebrew (3DS)</span>
+                <span class="kbd">HOME</span>
+              </div>
+              <div class="shortcut-item">
+                <span data-i18n="k_3ds_bright">3DS Brightness in DS Mode</span>
+                <span class="kbd">HOME → START + ↑/↓</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="support">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="sup_kicker">Open Source</div>
+          <h2 data-i18n="sup_title">Support DS Y Launcher</h2>
+          <p class="section-desc" data-i18n="sup_desc">DS Y Launcher is free and open-source. If it improved your DS, DSi, or New 3DS LL setup, consider buying me a coffee or sponsoring on GitHub.</p>
+        </div>
+
+        <div class="support-grid">
+          <a class="support-card coffee" href="https://buymeacoffee.com/yujiseto" target="_blank" rel="noopener">
+            <div>
+              <h3>Buy Me a Coffee</h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin-top:4px;">buymeacoffee.com/yujiseto</p>
+            </div>
+            <span class="support-badge coffee">☕ Coffee</span>
+          </a>
+
+          <a class="support-card github" href="https://github.com/sponsors/YujiSeto" target="_blank" rel="noopener">
+            <div>
+              <h3>GitHub Sponsors</h3>
+              <p style="font-size:0.86rem;color:var(--ink-muted);margin-top:4px;">github.com/sponsors/YujiSeto</p>
+            </div>
+            <span class="support-badge github">♥ Sponsor</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong>DS Y Launcher</strong> · Built by <a href="https://github.com/YujiSeto" target="_blank" rel="noopener" style="text-decoration:underline;">YujiSeto</a> · Fork of <a href="https://github.com/LNH-team/pico-launcher" target="_blank" rel="noopener" style="text-decoration:underline;">Pico Launcher (LNH Team)</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/YujiSeto/ds-y-launcher" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/YujiSeto/ds-y-launcher/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/YujiSeto/ds-y-launcher/blob/develop/docs/Custom3DSIcon.md" target="_blank" rel="noopener">3DS Icon Guide</a>
+        <a href="https://buymeacoffee.com/yujiseto" target="_blank" rel="noopener">Buy Me a Coffee</a>
+        <a href="https://github.com/sponsors/YujiSeto" target="_blank" rel="noopener">Sponsors</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Translations (EN / PT)
+    const I18N = {
+      en: {
+        nav_features: "Features",
+        nav_download: "Download",
+        nav_setup: "SD Setup",
+        nav_support: "Support",
+        nav_sponsor: "Support",
+        hero_title: "Minimalist DS OS<br/>for your DSpico.",
+        hero_sub: "Fast 60fps fork of Pico Launcher featuring built-in DS Dark & DS Light mode, a Dynamic Tools Hub, clean games-folder lock, and Pico Loader Enhanced integration.",
+        cta_pack: "Download All-in-One SD Pack",
+        cta_update: "Quick Update (_picoboot.nds)",
+        meta_releases: "All Releases",
+        ds_caption: "Interactive preview — click games, Tools (🔧), or Settings (⚙) to test DS Dark / DS Light live.",
+        feat_kicker: "Designed for Daily Play",
+        feat_title: "Clean, fast, zero clutter.",
+        feat_desc: "Everything keeps Pico Launcher's instant boot speed and 60fps fluidity, refined into a calm monochrome DS OS.",
+        f1_t: "Instant DS Dark & DS Light",
+        f1_d: "Both monochrome themes live right inside _picoboot.nds. Toggle Dark or Light in Settings in ~0.25s without swapping files or even needing a themes folder.",
+        f2_t: "Dynamic Tools Hub",
+        f2_d: "Drop any .nds utility (PKMN-Chest, TwilightBoxart Wi-Fi cover downloader, GodMode9i) into /_pico/tools/ and launch it cleanly with its real icon and banner.",
+        f3_t: "Games Folder Lock",
+        f3_d: "Boots straight into your games folder (/roms) and keeps Back/B inside your library—hiding EmuNAND clutter (photo, shared2, sys, sha) and _picoboot.nds.",
+        f4_t: "Pico Loader Enhanced",
+        f4_d: "Pick your In-Game Exit return combo (e.g. L+R+Right+SEL) and force DS Game Language (ideal for Japanese New 3DS LL) right inside Settings.",
+        f5_t: "Favorites, Recents & SFX",
+        f5_d: "Pin up to 32 favorites, access your last 16 played titles, and enjoy subtle synthesized DSi-style UI clicks on ARM7 without interfering with BGM.",
+        f6_t: "Clean Top Status Bar",
+        f6_d: "Displays your console profile name, live RTC date & 24-hour clock, and real-time ARM7 hardware battery level via uncached DSi/DS shared memory.",
+        dl_kicker: "Ready to Boot",
+        dl_title: "Choose your download.",
+        dl_desc: "First time setting up your DSpico? Grab the All-in-One SD Pack. Already configured? Drop in _picoboot.nds alone.",
+        dl_recommended: "Recommended · First Setup",
+        dl_pack_desc: "Extract directly to the root of your FAT32 microSD card, drop your games in <code>roms/</code>, and play.",
+        dl_quick: "Quick Update",
+        dl_boot_desc: "Already have <code>_pico/</code>, covers, and favorites on your SD card? Replace only this single file at the root—zero renaming required.",
+        setup_kicker: "SD Card Structure & Shortcuts",
+        setup_title: "Simple layout, effortless controls.",
+        sd_tree_title: "microSD Root Layout",
+        mac_tip: "<strong>macOS tip:</strong> When updating <code>_pico/</code> in Finder, hold <strong>Option</strong> and click <strong>Merge</strong> so your covers and settings are preserved—or just replace <code>_picoboot.nds</code>.",
+        keys_title: "Essential Controls",
+        k_settings: "Open / close Settings",
+        k_cheats: "Game Panel (Cheats & Favorite)",
+        k_exit: "Return to Launcher (DS games)",
+        k_3ds_home: "Exit DSi-Enhanced / Homebrew (3DS)",
+        k_3ds_bright: "3DS Brightness in DS Mode",
+        sup_kicker: "Open Source",
+        sup_title: "Support DS Y Launcher",
+        sup_desc: "DS Y Launcher is free and open-source. If it improved your DS, DSi, or New 3DS LL setup, consider buying me a coffee or sponsoring on GitHub."
+      },
+      pt: {
+        nav_features: "Recursos",
+        nav_download: "Download",
+        nav_setup: "Guia SD",
+        nav_support: "Apoiar",
+        nav_sponsor: "Apoiar",
+        hero_title: "OS minimalista de DS<br/>para o seu DSpico.",
+        hero_sub: "Fork moderno a 60fps do Pico Launcher com modo DS Dark & DS Light embutido, hub dinâmico de Tools, trava na pasta de jogos e integração com Pico Loader Enhanced.",
+        cta_pack: "Baixar SD Pack Completo",
+        cta_update: "Atualização Rápida (_picoboot.nds)",
+        meta_releases: "Todos os Releases",
+        ds_caption: "Preview interativo — clique nos jogos, em Tools (🔧) ou Configurações (⚙) para testar DS Dark / DS Light ao vivo.",
+        feat_kicker: "Feito para Jogar",
+        feat_title: "Limpo, rápido e sem poluição.",
+        feat_desc: "Mantém o boot instantâneo e a fluidez em 60fps do Pico Launcher, refinado em um sistema monocromático minimalista.",
+        f1_t: "DS Dark & DS Light Instantâneo",
+        f1_d: "Os dois temas ficam embutidos no próprio _picoboot.nds. Alterne entre Dark e Light nas Configurações em ~0,25s, sem trocar arquivos nem precisar de pasta themes.",
+        f2_t: "Hub Dinâmico de Tools",
+        f2_d: "Jogue qualquer utilitário .nds (PKMN-Chest, TwilightBoxart para baixar capas via Wi-Fi, GodMode9i) em /_pico/tools/ e abra com ícone e banner reais.",
+        f3_t: "Trava na Pasta de Jogos",
+        f3_d: "Abre direto na pasta /roms e mantém o botão Voltar/B dentro da sua biblioteca — ocultando pastas de EmuNAND (photo, shared2, sys, sha) e o _picoboot.nds.",
+        f4_t: "Pico Loader Enhanced",
+        f4_d: "Escolha o combo de saída do jogo (ex.: L+R+Direita+SEL) e force o idioma dos jogos de DS (perfeito para New 3DS LL japonês) direto nas Configurações.",
+        f5_t: "Favoritos, Recentes e SFX",
+        f5_d: "Fixe até 32 favoritos, acesse os últimos 16 jogos abertos e curta efeitos sonoros sutis estilo DSi sintetizados no ARM7.",
+        f6_t: "Barra Superior Limpa",
+        f6_d: "Mostra seu nome de perfil do console, data/relógio 24h e bateria real lida diretamente do hardware via memória sem cache.",
+        dl_kicker: "Pronto para Usar",
+        dl_title: "Escolha seu download.",
+        dl_desc: "Primeira vez montando o cartão do DSpico? Baixe o SD Pack Completo. Já está configurado? Substitua só o _picoboot.nds.",
+        dl_recommended: "Recomendado · Pacote Completo",
+        dl_pack_desc: "Extraia direto na raiz do seu microSD FAT32, coloque seus jogos em <code>roms/</code> e jogue.",
+        dl_quick: "Atualização Rápida",
+        dl_boot_desc: "Já tem <code>_pico/</code>, capas e favoritos no cartão? Substitua apenas esse único arquivo na raiz — já vem renomeado.",
+        setup_kicker: "Estrutura do SD e Atalhos",
+        setup_title: "Organização simples, controles diretos.",
+        sd_tree_title: "Estrutura da Raiz do microSD",
+        mac_tip: "<strong>Dica no macOS:</strong> ao atualizar <code>_pico/</code> pelo Finder, segure <strong>Option</strong> e clique em <strong>Mesclar</strong> para não perder capas e ajustes — ou substitua só o <code>_picoboot.nds</code>.",
+        keys_title: "Atalhos Essenciais",
+        k_settings: "Abrir / fechar Configurações",
+        k_cheats: "Painel do jogo (Cheats e Favorito)",
+        k_exit: "Voltar ao Launcher (jogos de DS)",
+        k_3ds_home: "Sair de DSi-Enhanced / Homebrew (3DS)",
+        k_3ds_bright: "Brilho no 3DS em modo DS",
+        sup_kicker: "Código Aberto",
+        sup_title: "Apoie o DS Y Launcher",
+        sup_desc: "O DS Y Launcher é gratuito e open-source. Se ele deixou seu DS, DSi ou New 3DS LL mais bonito e prático, considere apoiar o projeto."
+      }
+    };
+
+    let lang = (navigator.language || "en").toLowerCase().startsWith("pt") ? "pt" : "en";
+
+    function applyLang() {
+      const dict = I18N[lang];
+      document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.getElementById("langToggle").textContent = lang === "pt" ? "EN" : "PT";
+    }
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "pt" ? "en" : "pt";
+      applyLang();
+    });
+
+    // Theme toggle (synced with DS mockup)
+    const state = {
+      theme: "dark",
+      tab: "games",
+      selectedIdx: 0,
+      sheetOpen: false,
+      sheetPage: 0,
+      statusBar: true,
+      layoutIdx: 0,
+      sortIdx: 0,
+      splash: true,
+      sfx: true,
+      exitIdx: 0,
+      langIdx: 1
+    };
+
+    const LAYOUTS = ["Horiz. Grid", "Vert. Grid", "Banner List", "Cover Flow"];
+    const EXITS = ["L+R+Right+SEL", "L+R+Down+SEL", "L+R+Up+SEL", "L+R+Down+STA"];
+    const LANGS = ["Auto", "English", "Spanish", "Japanese"];
+
+    const ITEMS = {
+      games: [
+        { emoji: "💎", short: "Platinum", title: "Pokémon Platinum Version", sub: "Nintendo · Game Freak", file: "Pokemon Platinum.nds", bg: "#272d3d" },
+        { emoji: "💛", short: "HeartGold", title: "Pokémon HeartGold", sub: "Nintendo · Game Freak", file: "Pokemon HeartGold.nds", bg: "#3a3122" },
+        { emoji: "🏁", short: "Mario Kart", title: "Mario Kart DS", sub: "Nintendo EAD", file: "Mario Kart DS.nds", bg: "#3a2528" },
+        { emoji: "⏳", short: "Chrono", title: "Chrono Trigger", sub: "Square Enix", file: "Chrono Trigger.nds", bg: "#26333a" },
+        { emoji: "⚔️", short: "Zelda PH", title: "Zelda: Phantom Hourglass", sub: "Nintendo", file: "Zelda Phantom Hourglass.nds", bg: "#25342b" },
+        { emoji: "🦇", short: "Ecclesia", title: "Castlevania: Ecclesia", sub: "Konami", file: "Castlevania Ecclesia.nds", bg: "#312438" },
+        { emoji: "🍄", short: "NSMB", title: "New Super Mario Bros.", sub: "Nintendo EAD", file: "New Super Mario Bros.nds", bg: "#392b24" },
+        { emoji: "⭐", short: "Kirby SSU", title: "Kirby Super Star Ultra", sub: "HAL Laboratory", file: "Kirby Super Star Ultra.nds", bg: "#3a2733" }
+      ],
+      favorites: [
+        { emoji: "💎", short: "Platinum", title: "Pokémon Platinum Version", sub: "Nintendo · Game Freak", file: "Pokemon Platinum.nds", bg: "#272d3d" },
+        { emoji: "💛", short: "HeartGold", title: "Pokémon HeartGold", sub: "Nintendo · Game Freak", file: "Pokemon HeartGold.nds", bg: "#3a3122" },
+        { emoji: "⏳", short: "Chrono", title: "Chrono Trigger", sub: "Square Enix", file: "Chrono Trigger.nds", bg: "#26333a" }
+      ],
+      recents: [
+        { emoji: "💛", short: "HeartGold", title: "Pokémon HeartGold", sub: "Nintendo · Game Freak", file: "Pokemon HeartGold.nds", bg: "#3a3122" },
+        { emoji: "🏁", short: "Mario Kart", title: "Mario Kart DS", sub: "Nintendo EAD", file: "Mario Kart DS.nds", bg: "#3a2528" }
+      ],
+      tools: [
+        { emoji: "🔴", short: "PKMN-Chest", title: "PKMN-Chest (Gen 3-5)", sub: "Universal-Team", file: "/_pico/tools/pkmn-chest.nds", bg: "#3a252a" },
+        { emoji: "🖼️", short: "Boxart", title: "TwilightBoxart DS/DSi", sub: "Wi-Fi Cover Downloader", file: "/_pico/tools/TwilightBoxart.nds", bg: "#262f3b" }
+      ]
+    };
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeLabel").textContent = state.theme === "dark" ? "DS Dark" : "DS Light";
+      renderSheet();
+    }
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+    });
+
+    function renderDS() {
+      const list = ITEMS[state.tab];
+      if (state.selectedIdx >= list.length) state.selectedIdx = 0;
+      const cur = list[state.selectedIdx];
+
+      const bar = document.getElementById("dsStatusBar");
+      bar.classList.toggle("hidden", !state.statusBar);
+      const titles = { games: "Yuji", favorites: "Favorites", recents: "Recent Games", tools: "Tools" };
+      document.getElementById("dsBarTitle").textContent = titles[state.tab];
+
+      document.getElementById("dsCoverBox").style.background = cur.bg;
+      document.getElementById("dsCoverEmoji").textContent = cur.emoji;
+      document.getElementById("dsCoverTitle").textContent = cur.short;
+      document.getElementById("dsGameIcon").textContent = cur.emoji;
+      document.getElementById("dsGameIcon").style.background = cur.bg;
+      document.getElementById("dsGameTitle").textContent = cur.title;
+      document.getElementById("dsGameSub").textContent = cur.sub;
+      document.getElementById("dsGameFile").textContent = cur.file;
+
+      document.querySelectorAll(".ds-tab[data-tab]").forEach((btn) => {
+        const t = btn.getAttribute("data-tab");
+        btn.classList.toggle("active", t === state.tab && t !== "games");
+      });
+
+      const grid = document.getElementById("dsGrid");
+      grid.innerHTML = "";
+      list.forEach((item, i) => {
+        const el = document.createElement("button");
+        el.className = "ds-tile" + (i === state.selectedIdx ? " selected" : "");
+        el.innerHTML = `<span class="emoji">${item.emoji}</span><span class="short">${item.short}</span>`;
+        el.addEventListener("click", () => {
+          state.selectedIdx = i;
+          renderDS();
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    function renderSheet() {
+      const sheet = document.getElementById("dsSheet");
+      sheet.classList.toggle("open", state.sheetOpen);
+      document.getElementById("dsSettingsBtn").classList.toggle("active", state.sheetOpen);
+
+      const page1 = [
+        { name: "Appearance", val: state.theme === "dark" ? "< Dark >" : "< Light >", hint: "Switch minimalist DS Dark / DS Light mode", fn: () => { state.theme = state.theme === "dark" ? "light" : "dark"; applyTheme(); } },
+        { name: "Layout", val: LAYOUTS[state.layoutIdx], hint: "Change how games are displayed", fn: () => { state.layoutIdx = (state.layoutIdx + 1) % LAYOUTS.length; renderSheet(); } },
+        { name: "Sorting", val: state.sortIdx === 0 ? "A - Z" : "Z - A", hint: "Sort games alphabetically", fn: () => { state.sortIdx ^= 1; renderSheet(); } },
+        { name: "Status Bar", val: state.statusBar ? "ON" : "OFF", hint: "Show profile name, clock & battery on top", fn: () => { state.statusBar = !state.statusBar; renderDS(); renderSheet(); } },
+        { name: "Boot Splash", val: state.splash ? "ON" : "OFF", hint: "Show minimalist Nintendo DS splash on boot", fn: () => { state.splash = !state.splash; renderSheet(); } }
+      ];
+      const page2 = [
+        { name: "UI Sound", val: state.sfx ? "ON" : "OFF", hint: "Play subtle menu sound effects", fn: () => { state.sfx = !state.sfx; renderSheet(); } },
+        { name: "Games Folder", val: "/roms", hint: "Locks Back/B cleanly inside your games folder", fn: () => {} },
+        { name: "In-Game Exit", val: EXITS[state.exitIdx], hint: "Hold combo in DS games (Pico Loader Enhanced)", fn: () => { state.exitIdx = (state.exitIdx + 1) % EXITS.length; renderSheet(); } },
+        { name: "Game Lang", val: LANGS[state.langIdx], hint: "Force DS game language (great on JP 3DS)", fn: () => { state.langIdx = (state.langIdx + 1) % LANGS.length; renderSheet(); } }
+      ];
+
+      const rows = state.sheetPage === 0 ? page1 : page2;
+      document.getElementById("dsSheetPageBtn").textContent = state.sheetPage === 0 ? "1 / 2  v" : "^  2 / 2";
+
+      const listEl = document.getElementById("dsSheetList");
+      listEl.innerHTML = "";
+      rows.forEach((r, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "ds-sheet-row" + (idx === 0 ? " active" : "");
+        btn.innerHTML = `<span>${r.name}</span><span class="ds-sheet-val">${r.val}</span>`;
+        btn.addEventListener("mouseenter", () => {
+          document.getElementById("dsSheetHint").textContent = r.hint;
+        });
+        btn.addEventListener("click", () => {
+          document.getElementById("dsSheetHint").textContent = r.hint;
+          r.fn();
+        });
+        listEl.appendChild(btn);
+      });
+    }
+
+    document.querySelectorAll(".ds-tab[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const t = btn.getAttribute("data-tab");
+        state.tab = (state.tab === t && t !== "games") ? "games" : t;
+        state.selectedIdx = 0;
+        state.sheetOpen = false;
+        renderDS();
+        renderSheet();
+      });
+    });
+
+    document.getElementById("dsSettingsBtn").addEventListener("click", () => {
+      state.sheetOpen = !state.sheetOpen;
+      renderSheet();
+    });
+    document.getElementById("dsSheetClose").addEventListener("click", () => {
+      state.sheetOpen = false;
+      renderSheet();
+    });
+    document.getElementById("dsSheetPageBtn").addEventListener("click", () => {
+      state.sheetPage = state.sheetPage === 0 ? 1 : 0;
+      renderSheet();
+    });
+
+    // Live clock in top bar
+    function updateClock() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      document.getElementById("dsClock").textContent = `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // Hydrate latest release URLs dynamically from GitHub API
+    fetch("https://api.github.com/repos/YujiSeto/ds-y-launcher/releases/latest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((rel) => {
+        if (!rel || !rel.tag_name) return;
+        const ver = rel.tag_name;
+        document.getElementById("releaseBadge").textContent = `${ver} · Nintendo DS / DSi / New 3DS LL`;
+        document.querySelectorAll(".ver-str").forEach((el) => (el.textContent = ver));
+        const assets = rel.assets || [];
+        const pack = assets.find((a) => a.name.includes("SD_Pack") && a.name.endsWith(".zip"));
+        const boot = assets.find((a) => a.name === "_picoboot.nds");
+        if (pack) {
+          document.getElementById("heroPackBtn").href = pack.browser_download_url;
+          document.getElementById("cardPackBtn").href = pack.browser_download_url;
+        }
+        if (boot) {
+          document.getElementById("heroBootBtn").href = boot.browser_download_url;
+          document.getElementById("cardBootBtn").href = boot.browser_download_url;
+        }
+      })
+      .catch(() => {});
+
+    applyLang();
+    applyTheme();
+    renderDS();
+  </script>
+</body>
+</html>

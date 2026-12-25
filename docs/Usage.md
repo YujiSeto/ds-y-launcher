@@ -32,7 +32,7 @@ When enabled (on by default), the top screen displays a classic Nintendo DSi-ins
 
 Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page indicator) to move through all 9 minimalist options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
 
-- **Appearance:** Switch instantly between minimalist **`Dark`** (`DS Dark`) and **`Light`** (`DS Light`) mode.
+- **Appearance:** Switch instantly between minimalist **`Dark`** (`DS Dark`) and **`Light`** (`DS Light`) mode (both built directly into `_picoboot.nds`—no need for `_pico/themes/`).
 - **Layout:** Cycle between Horizontal Icon Grid, Vertical Icon Grid, Banner List, and Cover Flow.
 - **Sorting:** Switch between Name (`A - Z`) and Name (`Z - A`).
 - **Status Bar:** Toggle the top-screen profile name, clock, and battery bar on or off.

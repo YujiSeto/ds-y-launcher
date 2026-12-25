@@ -10,7 +10,7 @@ export LIBTWL           ?= $(shell pwd)/libs/libtwl
 # User config
 # ===========
 
-NAME		:= 	LAUNCHER
+NAME		:= _picoboot
 
 GAME_TITLE	:= Nintendo DS
 GAME_SUBTITLE	:= DS Y Launcher
