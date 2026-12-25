@@ -1374,10 +1374,10 @@
                   </div>
 
                   <div class="field-stack">
-                    <input id="bannerLine1" class="text-input" type="text" maxlength="36" value="Nintendo DS" placeholder="Nintendo DS" />
-                    <input id="bannerLine2" class="text-input" type="text" maxlength="36" value="DS Y Launcher" placeholder="DS Y Launcher" />
+                    <input id="bannerLine1" class="text-input" type="text" maxlength="36" value="Nintendo DS" placeholder="Line 1 (e.g. Nintendo DS)" />
+                    <input id="bannerLine2" class="text-input" type="text" maxlength="36" value="" placeholder="Line 2 (optional)" />
                   </div>
-                  <input id="bannerLine3" class="text-input" type="text" maxlength="36" value="" placeholder="Line 3 (optional / opcional)" />
+                  <input id="bannerLine3" class="text-input" type="text" maxlength="36" value="" placeholder="Line 3 (optional)" />
 
                   <button type="button" id="patchDownloadBtn" class="btn btn-primary" style="width:100%;" disabled>
                     <span>↓</span>
@@ -1408,7 +1408,7 @@
             <div class="home-3ds-stage">
               <div class="home-3ds-bubble">
                 <div id="prevLine1" class="home-3ds-line">Nintendo DS</div>
-                <div id="prevLine2" class="home-3ds-line sub">DS Y Launcher</div>
+                <div id="prevLine2" class="home-3ds-line sub" style="display:none;"></div>
                 <div id="prevLine3" class="home-3ds-line sub" style="display:none;"></div>
               </div>
               <div class="home-3ds-cart-slot">
@@ -1620,6 +1620,14 @@
         if (dict[key]) el.innerHTML = dict[key];
       });
       document.getElementById("langToggle").textContent = lang === "pt" ? "EN" : "PT";
+      const l1 = document.getElementById("bannerLine1");
+      const l2 = document.getElementById("bannerLine2");
+      const l3 = document.getElementById("bannerLine3");
+      if (l1 && l2 && l3) {
+        l1.placeholder = lang === "pt" ? "Linha 1 (ex.: Nintendo DS)" : "Line 1 (e.g. Nintendo DS)";
+        l2.placeholder = lang === "pt" ? "Linha 2 (opcional)" : "Line 2 (optional)";
+        l3.placeholder = lang === "pt" ? "Linha 3 (opcional)" : "Line 3 (optional)";
+      }
     }
 
     document.getElementById("langToggle").addEventListener("click", () => {
@@ -1857,18 +1865,22 @@
 
       function getBannerTitle() {
         const lines = [line1El.value.trim(), line2El.value.trim(), line3El.value.trim()].filter(Boolean);
-        return lines.length ? lines.join("\n") : "Nintendo DS";
+        return lines.length ? lines.join("\n") : " ";
       }
 
       function renderTitlePreview() {
-        const l1 = line1El.value.trim();
-        const l2 = line2El.value.trim();
-        const l3 = line3El.value.trim();
-        prev1.textContent = l1 || "Nintendo DS";
-        prev2.textContent = l2;
-        prev2.style.display = l2 ? "block" : "none";
-        prev3.textContent = l3;
-        prev3.style.display = l3 ? "block" : "none";
+        const lines = [line1El.value.trim(), line2El.value.trim(), line3El.value.trim()].filter(Boolean);
+        const bubble = prev1.parentElement;
+        if (!lines.length) {
+          bubble.style.display = "none";
+          return;
+        }
+        bubble.style.display = "block";
+        prev1.textContent = lines[0] || "";
+        prev2.textContent = lines[1] || "";
+        prev2.style.display = lines[1] ? "block" : "none";
+        prev3.textContent = lines[2] || "";
+        prev3.style.display = lines[2] ? "block" : "none";
       }
 
       function setStatus(msg, cls) {
@@ -2004,7 +2016,11 @@
             title,
           });
           const suffix = patchState.preset === "dark" ? "Dark" : patchState.preset === "light" ? "Light" : "Custom";
-          const outName = `DSpico_Hybrid_DS_Y_Launcher_${suffix}.uf2`;
+          const slug = (line1El.value.trim() || "Custom")
+            .replace(/[^A-Za-z0-9]+/g, "_")
+            .replace(/^_|_$/g, "")
+            .slice(0, 24) || "Custom";
+          const outName = `DSpico_Hybrid_${slug}_${suffix}.uf2`;
           const blob = new Blob([res.uf2], { type: "application/octet-stream" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
@@ -2015,10 +2031,11 @@
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
           const crcHex = "0x" + res.bannerCrc.toString(16).toUpperCase().padStart(4, "0");
+          const shownTitle = title.trim() ? title.replace(/\n/g, " / ") : "(blank)";
           setStatus(
             lang === "pt"
-              ? `✓ ${outName} gerado (${res.patchedBlocks} blocos atualizados · CRC ${crcHex}). Arraste no drive RPI-RP2!`
-              : `✓ Generated ${outName} (${res.patchedBlocks} blocks patched · CRC ${crcHex}). Drag onto RPI-RP2!`,
+              ? `✓ ${outName} gerado (título: "${shownTitle}" · CRC ${crcHex}). Arraste no drive RPI-RP2!`
+              : `✓ Generated ${outName} (title: "${shownTitle}" · CRC ${crcHex}). Drag onto RPI-RP2!`,
             "ok"
           );
         } catch (err) {
