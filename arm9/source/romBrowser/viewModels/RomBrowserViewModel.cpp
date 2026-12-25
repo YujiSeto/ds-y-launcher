@@ -7,25 +7,26 @@ RomBrowserViewModel::RomBrowserViewModel(IRomBrowserController* romBrowserContro
     : _romBrowserController(romBrowserController)
 {
     SdFolderFilterSortParams filterSortParams;
+    bool preserveOrder = romBrowserController->GetBrowseMode() == RomBrowserBrowseMode::Recents;
     switch (romBrowserController->GetRomBrowserDisplaySettings().sortMode)
     {
         case RomBrowserSortMode::NameAscending:
         default:
         {
             filterSortParams = SdFolderFilterSortParams(
-                SdFolderSortType::Name, SdFolderSortDirection::Ascending, false);
+                SdFolderSortType::Name, SdFolderSortDirection::Ascending, false, preserveOrder);
             break;
         }
         case RomBrowserSortMode::NameDescending:
         {
             filterSortParams = SdFolderFilterSortParams(
-                SdFolderSortType::Name, SdFolderSortDirection::Descending, false);
+                SdFolderSortType::Name, SdFolderSortDirection::Descending, false, preserveOrder);
             break;
         }
         case RomBrowserSortMode::LastModified:
         {
             filterSortParams = SdFolderFilterSortParams(
-                SdFolderSortType::LastModified, SdFolderSortDirection::Descending, false);
+                SdFolderSortType::LastModified, SdFolderSortDirection::Descending, false, preserveOrder);
             break;
         }
     }

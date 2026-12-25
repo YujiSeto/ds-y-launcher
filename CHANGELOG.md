@@ -1,17 +1,25 @@
 # Changelog
 
-## [Unreleased]
+## [v2.0.0] - DS Y Launcher (Nintendo DSi / DS OS Edition)
+
+Initial turbo-charged **DS Y Launcher** release forked from LNH Team's Pico Launcher.
 
 ### Added
+- **Nintendo DSi-Style Top Status Bar (`DsiStatusBarView`):** Displays real DS/DSi/3DS console username (`PersonalData`), hardware mode badge (`DSi` / `DS`), live RTC date & 24-hour clock, and real-time ARM7 hardware battery status (1–4 bars + charging indicator via DSi MCU / DS PMIC).
+- **Favorites & Recent Games Hubs:** Persistent cross-folder Favorites (`/_pico/favorites.json`, up to 32 titles) and MRU Recent Games (`/_pico/recents.json`, up to 16 titles) directly from the App Bar, plus Favorite toggle (`R` or Heart button) inside the `Y` Game Panel.
+- **Hardware UI Sound Effects (`UiSfx`):** Synthesized Nintendo DSi-inspired cursor clicks, confirm chimes, back tones, and launch arpeggios played via ARM7 PCM channel 2 without interfering with `.bcstm` background music.
+- **On-Screen System Settings:** Toggle **Boot Splash Screen**, **UI Sound Effects**, and **DSi Top Status Bar** directly inside the Settings bottom sheet with live focus hints.
+- **Dynamic Dark Mode & Bundled Dark Themes:** Added `Material Dark` (`/_pico/themes/material_dark`) and monochrome `DS Dark` (`/_pico/themes/ds_dark`) with 4bpp theme selector icons; active dark themes automatically switch the boot splash screen and screen fade transitions to dark mode.
+- **Built-In PKMN-Chest Integration:** Launch [PKMN-Chest](https://github.com/Universal-Team/pkmn-chest) from the App Bar Pokéball button or the `Y` Game Panel (Pokéball icon or `SELECT`), with multi-path auto-detection, configurable `pkmnChestPath`, and a clean missing-file prompt.
+- **Minimalist Nintendo DS Icons & Splash:** New classic dual-screen minimalist icons (`icon.bmp` and `icon_dark.bmp`, selectable at build time via `DARK_ICON=1`) and opaque classic DS-inspired boot splash (`DS Y LAUNCHER`).
+- **Complete English Documentation:** Rewritten `README.md`, `docs/Usage.md`, `docs/PkmnChest.md`, and `docs/Custom3DSIcon.md` (DSpico Hybrid firmware guide for modded 3DS / New 3DS LL).
+
+### Included from Upstream Unreleased
 - Support for custom BMP icons for games and folders - by @tasken
 - Support for custom NDS banners (custom titles, subtitles and animated icons) for games and folders - by @tasken
 - Theme selector
 - Support for custom folder covers via a cover.bmp file placed inside the folder - by @tasken
-
-### Fixed
-- Top screen cover is now displayed/hidden correctly when placed partially or fully off-screen
-- DSi banners with missing DSi part now fall back to the DS icon
-- Game-code cover lookup no longer searches on a stale buffer when a file has no game code
+- Top screen cover visibility clamping, DSi banner fallback, and game-code cover lookup fixes
 
 ## [v1.3.0] - 18 Apr 2026
 

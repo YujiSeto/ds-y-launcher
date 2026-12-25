@@ -7,13 +7,17 @@
 
 #pragma GCC optimize("Os")
 
-#define JSON_RESERVED_SIZE  2048
+#define JSON_RESERVED_SIZE  2560
 
 #define KEY_LANGUAGE                 "language"
 #define KEY_ROM_BROWSER_LAYOUT       "romBrowserLayout"
 #define KEY_ROM_BROWSER_SORT_MODE    "romBrowserSortMode"
 #define KEY_THEME                    "theme"
 #define KEY_LAST_USED_FILE_PATH      "lastUsedFilePath"
+#define KEY_PKMN_CHEST_PATH          "pkmnChestPath"
+#define KEY_SHOW_SPLASH              "showSplash"
+#define KEY_UI_SFX_ENABLED           "uiSfxEnabled"
+#define KEY_SHOW_STATUS_BAR          "showStatusBar"
 #define KEY_FILE_ASSOCIATIONS        "fileAssociations"
 #define KEY_FILE_ASSOCIATIONS_APPLICATION_PATH  "appPath"
 
@@ -129,6 +133,10 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
     json[KEY_ROM_BROWSER_SORT_MODE] = serializeRomBrowserSortMode(appSettings->romBrowserDisplaySettings.sortMode);
     json[KEY_THEME] = appSettings->theme.GetString();
     json[KEY_LAST_USED_FILE_PATH] = appSettings->lastUsedFilePath.GetString();
+    json[KEY_PKMN_CHEST_PATH] = appSettings->pkmnChestPath.GetString();
+    json[KEY_SHOW_SPLASH] = appSettings->showSplash;
+    json[KEY_UI_SFX_ENABLED] = appSettings->uiSfxEnabled;
+    json[KEY_SHOW_STATUS_BAR] = appSettings->showStatusBar;
     serializeFileAssociations(json, appSettings);
 
     u32 outputSize = measureJsonPretty(json);
@@ -167,6 +175,10 @@ static void readJson(AppSettings* appSettings, const JsonDocument& json)
     appSettings->language = json[KEY_LANGUAGE] | appSettings->language.GetString();
     appSettings->theme = json[KEY_THEME] | appSettings->theme.GetString();
     appSettings->lastUsedFilePath = json[KEY_LAST_USED_FILE_PATH] | appSettings->lastUsedFilePath.GetString();
+    appSettings->pkmnChestPath = json[KEY_PKMN_CHEST_PATH] | appSettings->pkmnChestPath.GetString();
+    appSettings->showSplash = json[KEY_SHOW_SPLASH] | appSettings->showSplash;
+    appSettings->uiSfxEnabled = json[KEY_UI_SFX_ENABLED] | appSettings->uiSfxEnabled;
+    appSettings->showStatusBar = json[KEY_SHOW_STATUS_BAR] | appSettings->showStatusBar;
 
     RomBrowserLayout romBrowserLayout;
     if (tryParseRomBrowserLayout(json[KEY_ROM_BROWSER_LAYOUT].as<const char*>(),

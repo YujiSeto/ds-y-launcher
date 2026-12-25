@@ -11,6 +11,7 @@
 #include "BannerRepository.h"
 #include "FileType/ExtensionFileTypeProvider.h"
 #include "services/settings/IAppSettingsService.h"
+#include "services/library/GameLibraryService.h"
 #include "cheats/ICheatRepository.h"
 
 class RomBrowserController : public IRomBrowserController
@@ -19,18 +20,36 @@ public:
     RomBrowserController(IAppSettingsService* appSettingsService,
         TaskQueueBase* ioTaskQueue, TaskQueueBase* bgTaskQueue);
 
-    void NavigateUp() override
-    {
-        NavigateToPath("..");
-    }
-
+    void NavigateUp() override;
     void NavigateToPath(const TCHAR* name) override;
+    void ShowFavorites() override;
+    void ShowRecents() override;
+    RomBrowserBrowseMode GetBrowseMode() const override { return _browseMode; }
     void LaunchFile(const FileInfo& fileInfo) override;
+    void LaunchPkmnChest() override;
+    void HidePkmnChestNotFound() override;
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
     void GotoSettingsScreen() override;
+
+    const char* GetConfiguredPkmnChestPath() const override
+    {
+        return _appSettingsService->GetAppSettings().pkmnChestPath.GetString();
+    }
+
+    bool IsTriggerFileFavorite() const override { return _triggerIsFavorite; }
+    void ToggleTriggerFileFavorite() override;
+
+    bool GetShowSplash() const override { return _appSettingsService->GetAppSettings().showSplash; }
+    void SetShowSplash(bool showSplash) override;
+
+    bool GetUiSfxEnabled() const override { return _appSettingsService->GetAppSettings().uiSfxEnabled; }
+    void SetUiSfxEnabled(bool enabled) override;
+
+    bool GetShowStatusBar() const override { return _appSettingsService->GetAppSettings().showStatusBar; }
+    void SetShowStatusBar(bool showStatusBar) override;
 
     void Update() override;
 
@@ -66,10 +85,21 @@ private:
     std::unique_ptr<SdFolder> _newSdFolder;
     RomBrowserStateMachine _stateMachine;
     TCHAR _navigatePath[256];
+    TCHAR _lastFolderPath[256] = "/";
+    TCHAR _triggerFullPath[256] = { 0 };
     TCHAR* _navigateFileName;
     FileInfo _triggerFileInfo;
+    RomBrowserBrowseMode _browseMode = RomBrowserBrowseMode::Folder;
+    RomBrowserBrowseMode _pendingBrowseMode = RomBrowserBrowseMode::Folder;
+    bool _triggerIsFavorite = false;
+    bool _favoritesRefreshPending = false;
+    bool _refreshFavoritesOnBrowser = false;
     QueueTask<void> _navigateTask;
+    QueueTask<void> _pkmnChestLookupTask;
+    char _resolvedPkmnChestPath[256] = { 0 };
+    bool _pkmnChestFound = false;
     bool _saveSettingsPending = false;
+    GameLibraryService _gameLibraryService;
     std::unique_ptr<CoverRepository> _coverRepository;
     std::unique_ptr<IconRepository> _iconRepository;
     std::unique_ptr<BannerRepository> _bannerRepository;
@@ -80,9 +110,12 @@ private:
     void HandleNavigateTrigger();
     void HandleFolderLoadDoneTrigger();
     void HandleLaunchTrigger();
+    void HandleLaunchPkmnChestTrigger();
+    void HandlePkmnChestFoundTrigger();
     void HandleChangeDisplayModeTrigger();
     void HandleGotoSettingsScreenTrigger();
     void UpdateLastUsedFilepath();
+    void BuildFullPath(const FileInfo& fileInfo, char* dst, u32 dstSize) const;
     void SetPicoLoaderParams() const;
     void LoadCheats() const;
 };

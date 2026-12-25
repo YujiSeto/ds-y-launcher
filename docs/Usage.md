@@ -1,50 +1,53 @@
-# Using Pico Launcher
-This document will outline the different settings and functionalities of Pico Launcher.
+# Using DS Y Launcher
 
-## Pico Launcher interface
-When Pico Launcher is started, this is how your screen will look like.
+This document outlines the controls, hubs, and configuration options of **DS Y Launcher** (the turbo-charged fork of Pico Launcher).
 
-![Example screen](./images/Horizontal.png)
+## Interface & Controls
 
-From here you can browse your SD card to launch homebrew and games.
+From the main screen you can browse your SD card, switch to **Favorites** or **Recent Games**, open **PKMN-Chest**, or adjust system and display settings.
 
-- DPAD: Move the selector.
-- A: Open a folder, or to launch a homebrew or game.
-- B: Go to the parent folder or close a menu.
-- L and R: Scroll quickly when there are many items in a folder.
-- Y: Open the cheats panel (see [Cheats](Cheats.md)).
+- **D-Pad:** Move the selector.
+- **A:** Open a folder, or launch a game / homebrew.
+- **B:** Go to the parent folder, exit Favorites/Recents, or close a bottom sheet.
+- **L and R:** Scroll quickly through long lists.
+- **Y (or Long Press on a game):** Open the Game Panel ([Cheats](Cheats.md), Favorite toggle via **R** or Heart icon, and [PKMN-Chest](PkmnChest.md) via **SELECT** or Pokéball icon).
+- **App Bar Buttons:**
+  - **Back Arrow:** Navigate to parent folder (or return from Favorites/Recents).
+  - **Heart (`♥`):** Toggle the **Favorites** hub (`/_pico/favorites.json`).
+  - **Clock (`🕒`):** Toggle the **Recent Games** hub (`/_pico/recents.json`).
+  - **Pokéball:** Launch **PKMN-Chest** Pokémon save editor.
+  - **Gear:** Open the **Settings** sheet.
 
-The back arrow on the top left of the bottom screen can also be used to go up to the parent folder.
+Touch input is supported throughout the interface.
 
-Touch input is also supported.
+## DSi Top Status Bar
 
-## Settings menu
-The settings menu can be accessed by using the DPAD to move the selector to the cogwheel icon and pressing A. When in the settings menu, press the B button will to return to the file browser.
+When enabled (on by default), the top screen displays a classic Nintendo DSi-inspired status bar showing:
+- Your DS/DSi/3DS profile username and hardware mode (`DSi` or `DS`), or the active hub name (`Favorites` / `Recent Games`)
+- Live RTC date and 24-hour clock
+- Real-time hardware battery level (1–4 bars or charging indicator)
 
-![Settings menu](./images/SettingsPage.png)
+## Settings Sheet
 
-Currently, the only settings available are the display mode, and the sorting mode (More settings are available [in the settings file](#settings)). Here is how each layout looks like.
+Open the **Settings** sheet by selecting the gear icon on the App Bar:
+- **Themes (top-right palette icon):** Switch between built-in light and dark themes (`Material Design 3`, `Material Dark`, `DS Dark`, `Raspberry`) or custom themes in `/_pico/themes/`.
+- **Layout:** Horizontal Icon Grid, Vertical Icon Grid, Banner List, or Cover Flow.
+- **Sorting:** Name Ascending (A–Z) or Name Descending (Z–A).
+- **System:**
+  - **Boot Splash Screen:** Toggle the minimalist Nintendo DS startup splash on or off.
+  - **UI Sound Effects:** Toggle synthesized Nintendo DSi-style UI clicks and chimes on or off.
+  - **DSi Top Status Bar:** Toggle the top-screen clock, user profile, and battery status bar on or off.
 
-<table>
-    <tr>
-        <th>Horizontal Grid</th>
-        <th>Vertical Grid</th>
-        <th>Banner List</th>
-        <th>Coverflow</th>
-    </tr>
-    <tr>
-        <td><img src="./images/Horizontal.png"/></td>
-        <td><img src="./images/Vertical.png"/></td>
-        <td><img src="./images/List.png"/></td>
-        <td><img src="./images/Coverflow.png"/></td>
-    </tr>
-</table>
+## Settings File (`/_pico/settings.json`)
 
-## Settings
-Settings are stored on your SD card in `/_pico/settings.json`. They can be edited with any text editor. The following settings are available:
-- `language` - Display language for Pico Launcher. Currently, only `english` is supported. Other languages may be supported later.
-- `romBrowserLayout` - Specified how folder contents are displayed. This setting can be changed in Pico Launcher directly.
-- `romBrowserSortMode` - Specified if folder contents should be sorted from A to Z (`NameAscending`), or from Z to A (`NameDescending`). This setting can be changed from within Pico Launcher.
-- `theme`: Specifies the folder name of the theme to use. If the theme cannot be found, a default fallback theme will be used.
-- `lastUsedFilePath` - Specifies the path of the most recently launched homebrew or game, such that it can be selected the next time Pico Launcher is started. It is automatically updated by Pico Launcher.
-- `fileAssociations` - See [FileAssociations.md](/docs/FileAssociations.md) for information about how to use this setting.
+Settings are automatically persisted to `/_pico/settings.json` and can also be edited manually:
+- `language` — Display language (`english`).
+- `romBrowserLayout` — Layout mode (`HorizontalIconGrid`, `VerticalIconGrid`, `BannerList`, `CoverFlow`).
+- `romBrowserSortMode` — Sort order (`NameAscending`, `NameDescending`).
+- `theme` — Folder name of the active theme inside `/_pico/themes/` (e.g., `material`, `material_dark`, `ds_dark`, `raspberry`). Any theme with `"darkTheme": true` automatically switches the boot splash screen and fades to dark mode.
+- `lastUsedFilePath` — Full path of the most recently launched game or homebrew (automatically updated).
+- `pkmnChestPath` — Path to `pkmn-chest.nds` on the SD card (default: `/_pico/tools/pkmn-chest.nds`). See [PkmnChest.md](PkmnChest.md).
+- `showSplash` — Show (`true`) or skip (`false`) the startup boot splash screen (default: `true`).
+- `uiSfxEnabled` — Enable (`true`) or mute (`false`) synthesized UI sound effects (default: `true`).
+- `showStatusBar` — Show (`true`) or hide (`false`) the DSi top status bar (default: `true`).
+- `fileAssociations` — Custom file extension associations; see [FileAssociations.md](FileAssociations.md).

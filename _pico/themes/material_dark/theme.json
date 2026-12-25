@@ -1,0 +1,12 @@
+{
+    "type": "material",
+    "name": "Material Dark",
+    "description": "Material Design 3 dark theme.",
+    "author": "Gericom",
+    "primaryColor": {
+        "r": 138,
+        "g": 217,
+        "b": 255
+    },
+    "darkTheme": true
+}

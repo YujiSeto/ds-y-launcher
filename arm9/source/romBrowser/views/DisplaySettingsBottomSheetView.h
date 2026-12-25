@@ -38,19 +38,30 @@ private:
     SharedPtr<IconButton2DView> _themeButton;
     SharedPtr<Label2DView> _layoutLabel;
     SharedPtr<Label2DView> _sortingLabel;
+    SharedPtr<Label2DView> _systemLabel;
+    SharedPtr<Label2DView> _hintLabel;
 
     std::array<SharedPtr<IconButton2DView>, 4> _layoutOptions;
     std::array<SharedPtr<IconButton2DView>, /*3*/2> _sortOptions;
+    std::array<SharedPtr<IconButton2DView>, 3> _systemOptions;
 
     const MaterialColorScheme* _materialColorScheme;
+    FocusManager* _focusManager;
+    const View* _lastFocusedView = nullptr;
+    bool _lastShowSplash = true;
+    bool _lastUiSfx = true;
+    bool _lastStatusBar = true;
 
     SharedPtr<IconButton2DView> CreateLayoutOptionIconButton();
     SharedPtr<IconButton2DView> CreateSortOptionIconButton();
+    SharedPtr<IconButton2DView> CreateSystemOptionIconButton();
 
     DisplaySettingsBottomSheetView(DisplaySettingsViewModel* viewModel,
-        const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository);
+        const MaterialColorScheme* materialColorScheme, const IFontRepository* fontRepository,
+        FocusManager* focusManager);
 
     void UpdateLabels();
+    void UpdateHintLabel();
 
     u32 LoadIcon(IVramManager& vramManager, const unsigned int* tiles, u32 tilesLength) const;
 };

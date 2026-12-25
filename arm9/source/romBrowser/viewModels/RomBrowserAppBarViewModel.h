@@ -13,9 +13,29 @@ public:
         _romBrowserController->NavigateUp();
     }
 
+    void ShowFavorites()
+    {
+        _romBrowserController->ShowFavorites();
+    }
+
+    void ShowRecents()
+    {
+        _romBrowserController->ShowRecents();
+    }
+
     void ShowDisplaySettings()
     {
         _romBrowserController->ShowDisplaySettings();
+    }
+
+    void LaunchPkmnChest()
+    {
+        _romBrowserController->LaunchPkmnChest();
+    }
+
+    RomBrowserBrowseMode GetBrowseMode() const
+    {
+        return _romBrowserController->GetBrowseMode();
     }
 
     constexpr RomBrowserLayout GetRomBrowserLayout() const

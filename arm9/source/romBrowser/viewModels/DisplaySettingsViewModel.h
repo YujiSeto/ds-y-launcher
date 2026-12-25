@@ -48,6 +48,15 @@ public:
         _romBrowserController->GotoSettingsScreen();
     }
 
+    bool GetShowSplash() const { return _romBrowserController->GetShowSplash(); }
+    void ToggleShowSplash() { _romBrowserController->SetShowSplash(!GetShowSplash()); }
+
+    bool GetUiSfxEnabled() const { return _romBrowserController->GetUiSfxEnabled(); }
+    void ToggleUiSfxEnabled() { _romBrowserController->SetUiSfxEnabled(!GetUiSfxEnabled()); }
+
+    bool GetShowStatusBar() const { return _romBrowserController->GetShowStatusBar(); }
+    void ToggleShowStatusBar() { _romBrowserController->SetShowStatusBar(!GetShowStatusBar()); }
+
 private:
     IRomBrowserController* _romBrowserController;
     RomBrowserDisplaySettings _romBrowserDisplaySettings;

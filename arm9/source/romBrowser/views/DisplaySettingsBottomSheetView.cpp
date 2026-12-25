@@ -16,6 +16,9 @@
 #include "unknownIcon.h"
 #include "coverflowIcon.h"
 #include "themeIcon.h"
+#include "splashIcon.h"
+#include "sfxIcon.h"
+#include "statusBarIcon.h"
 #include "../IRomBrowserController.h"
 #include "gui/input/InputProvider.h"
 #include "themes/material/MaterialColorScheme.h"
@@ -34,8 +37,11 @@
 #define SORTING_LABEL_X     20
 #define SORTING_LABEL_Y     78
 
-#define FILTERS_LABEL_X     20
-#define FILTERS_LABEL_Y     112
+#define SYSTEM_LABEL_X      20
+#define SYSTEM_LABEL_Y      110
+
+#define HINT_LABEL_X        20
+#define HINT_LABEL_Y        140
 
 static RomBrowserLayout sRomBrowserDisplayModes[4] =
 {
@@ -54,19 +60,22 @@ static RomBrowserSortMode sRomBrowserSortModes[4] =
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     DisplaySettingsViewModel* viewModel, const MaterialColorScheme* materialColorScheme,
-    const IFontRepository* fontRepository)
+    const IFontRepository* fontRepository, FocusManager* focusManager)
     : _viewModel(viewModel)
     , _titleLabel(Label2DView::CreateShared(128, 16, 25, fontRepository->GetFont(FontType::Medium11)))
     , _themeButton(IconButton2DView::CreateShared(
         IconButtonView::Type::Standard,
         IconButtonView::State::NoToggle,
-        md::sys::color::inverseOnSurface,
+        md::sys::color::surfaceContainerLow,
         materialColorScheme))
     , _layoutLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
     , _sortingLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
+    , _systemLabel(Label2DView::CreateShared(64, 16, 25, fontRepository->GetFont(FontType::Regular10)))
+    , _hintLabel(Label2DView::CreateShared(216, 16, 64, fontRepository->GetFont(FontType::Medium7_5)))
     , _materialColorScheme(materialColorScheme)
+    , _focusManager(focusManager)
 {
-    _titleLabel->SetText(u"Display Settings");
+    _titleLabel->SetText(u"Settings");
     AddChildTail(_titleLabel.GetPointer());
 
     _themeButton->SetAction([] (IconButtonView*, void* arg)
@@ -79,6 +88,10 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     AddChildTail(_layoutLabel.GetPointer());
     _sortingLabel->SetText(u"Sorting");
     AddChildTail(_sortingLabel.GetPointer());
+    _systemLabel->SetText(u"System");
+    AddChildTail(_systemLabel.GetPointer());
+    _hintLabel->SetText(u"");
+    AddChildTail(_hintLabel.GetPointer());
 
     for (auto& layoutOption : _layoutOptions)
     {
@@ -90,6 +103,12 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     {
         sortOption = CreateSortOptionIconButton();
         AddChildTail(sortOption.GetPointer());
+    }
+
+    for (auto& systemOption : _systemOptions)
+    {
+        systemOption = CreateSystemOptionIconButton();
+        AddChildTail(systemOption.GetPointer());
     }
 }
 
@@ -139,6 +158,27 @@ SharedPtr<IconButton2DView> DisplaySettingsBottomSheetView::CreateSortOptionIcon
     return sortOption;
 }
 
+SharedPtr<IconButton2DView> DisplaySettingsBottomSheetView::CreateSystemOptionIconButton()
+{
+    auto systemOption = IconButton2DView::CreateShared(
+        IconButtonView::Type::Tonal,
+        IconButtonView::State::ToggleUnselected,
+        md::sys::color::surfaceContainerLow,
+        _materialColorScheme
+    );
+    systemOption->SetAction([] (IconButtonView* sender, void* arg)
+    {
+        auto self = reinterpret_cast<DisplaySettingsBottomSheetView*>(arg);
+        if (self->_systemOptions[0].GetPointer() == sender)
+            self->_viewModel->ToggleShowSplash();
+        else if (self->_systemOptions[1].GetPointer() == sender)
+            self->_viewModel->ToggleUiSfxEnabled();
+        else if (self->_systemOptions[2].GetPointer() == sender)
+            self->_viewModel->ToggleShowStatusBar();
+    }, this);
+    return systemOption;
+}
+
 void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
 {
     BottomSheetView::InitVram(vramContext);
@@ -157,6 +197,11 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
         // sort options
         _sortOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameAscendingIconTiles, sortNameAscendingIconTilesLen));
         _sortOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, sortNameDescendingIconTiles, sortNameDescendingIconTilesLen));
+
+        // system options
+        _systemOptions[0]->SetIconVramOffset(LoadIcon(*objVramManager, splashIconTiles, splashIconTilesLen));
+        _systemOptions[1]->SetIconVramOffset(LoadIcon(*objVramManager, sfxIconTiles, sfxIconTilesLen));
+        _systemOptions[2]->SetIconVramOffset(LoadIcon(*objVramManager, statusBarIconTiles, statusBarIconTilesLen));
     }
 }
 
@@ -165,6 +210,50 @@ void DisplaySettingsBottomSheetView::UpdateLabels()
     _titleLabel->SetPosition(TITLE_LABEL_X, _position.y + TITLE_LABEL_Y);
     _layoutLabel->SetPosition(LAYOUT_LABEL_X, _position.y + LAYOUT_LABEL_Y);
     _sortingLabel->SetPosition(SORTING_LABEL_X, _position.y + SORTING_LABEL_Y);
+    _systemLabel->SetPosition(SYSTEM_LABEL_X, _position.y + SYSTEM_LABEL_Y);
+    _hintLabel->SetPosition(HINT_LABEL_X, _position.y + HINT_LABEL_Y);
+}
+
+void DisplaySettingsBottomSheetView::UpdateHintLabel()
+{
+    const View* focus = _focusManager->GetCurrentFocus().GetPointer();
+    bool showSplash = _viewModel->GetShowSplash();
+    bool uiSfx = _viewModel->GetUiSfxEnabled();
+    bool showStatusBar = _viewModel->GetShowStatusBar();
+    if (focus == _lastFocusedView &&
+        showSplash == _lastShowSplash &&
+        uiSfx == _lastUiSfx &&
+        showStatusBar == _lastStatusBar)
+    {
+        return;
+    }
+    _lastFocusedView = focus;
+    _lastShowSplash = showSplash;
+    _lastUiSfx = uiSfx;
+    _lastStatusBar = showStatusBar;
+
+    if (focus == _themeButton.GetPointer())
+        _hintLabel->SetText(u"Themes (Light / Dark / Custom)");
+    else if (focus == _layoutOptions[0].GetPointer())
+        _hintLabel->SetText(u"Layout: Horizontal Icon Grid");
+    else if (focus == _layoutOptions[1].GetPointer())
+        _hintLabel->SetText(u"Layout: Vertical Icon Grid");
+    else if (focus == _layoutOptions[2].GetPointer())
+        _hintLabel->SetText(u"Layout: Banner List");
+    else if (focus == _layoutOptions[3].GetPointer())
+        _hintLabel->SetText(u"Layout: Cover Flow");
+    else if (focus == _sortOptions[0].GetPointer())
+        _hintLabel->SetText(u"Sort: Name (A - Z)");
+    else if (focus == _sortOptions[1].GetPointer())
+        _hintLabel->SetText(u"Sort: Name (Z - A)");
+    else if (focus == _systemOptions[0].GetPointer())
+        _hintLabel->SetText(showSplash ? u"Boot Splash Screen: ON" : u"Boot Splash Screen: OFF");
+    else if (focus == _systemOptions[1].GetPointer())
+        _hintLabel->SetText(uiSfx ? u"UI Sound Effects: ON" : u"UI Sound Effects: OFF");
+    else if (focus == _systemOptions[2].GetPointer())
+        _hintLabel->SetText(showStatusBar ? u"DSi Top Status Bar: ON" : u"DSi Top Status Bar: OFF");
+    else
+        _hintLabel->SetText(u"");
 }
 
 void DisplaySettingsBottomSheetView::Update()
@@ -196,6 +285,22 @@ void DisplaySettingsBottomSheetView::Update()
         x += 32;
         idx++;
     }
+    const bool systemStates[3] =
+    {
+        _viewModel->GetShowSplash(),
+        _viewModel->GetUiSfxEnabled(),
+        _viewModel->GetShowStatusBar()
+    };
+    x = 70;
+    for (u32 i = 0; i < _systemOptions.size(); i++)
+    {
+        _systemOptions[i]->SetPosition(x, _position.y + 102);
+        _systemOptions[i]->SetState(systemStates[i]
+            ? IconButtonView::State::ToggleSelected
+            : IconButtonView::State::ToggleUnselected);
+        x += 32;
+    }
+    UpdateHintLabel();
 }
 
 void DisplaySettingsBottomSheetView::Draw(GraphicsContext& graphicsContext)
@@ -203,12 +308,17 @@ void DisplaySettingsBottomSheetView::Draw(GraphicsContext& graphicsContext)
     graphicsContext.SetClipArea(GetBounds());
     u32 oldPrio = graphicsContext.SetPriority(1);
     {
-        _titleLabel->SetBackgroundColor(_materialColorScheme->GetColor(md::sys::color::surfaceContainerLow));
+        auto backColor = _materialColorScheme->GetColor(md::sys::color::surfaceContainerLow);
+        _titleLabel->SetBackgroundColor(backColor);
         _titleLabel->SetForegroundColor(_materialColorScheme->onSurface);
-        _layoutLabel->SetBackgroundColor(_materialColorScheme->GetColor(md::sys::color::surfaceContainerLow));
+        _layoutLabel->SetBackgroundColor(backColor);
         _layoutLabel->SetForegroundColor(_materialColorScheme->onSurfaceVariant);
-        _sortingLabel->SetBackgroundColor(_materialColorScheme->GetColor(md::sys::color::surfaceContainerLow));
+        _sortingLabel->SetBackgroundColor(backColor);
         _sortingLabel->SetForegroundColor(_materialColorScheme->onSurfaceVariant);
+        _systemLabel->SetBackgroundColor(backColor);
+        _systemLabel->SetForegroundColor(_materialColorScheme->onSurfaceVariant);
+        _hintLabel->SetBackgroundColor(backColor);
+        _hintLabel->SetForegroundColor(_materialColorScheme->onSurfaceVariant);
         BottomSheetView::Draw(graphicsContext);
     }
     graphicsContext.SetPriority(oldPrio);
@@ -294,6 +404,38 @@ SharedPtr<View> DisplaySettingsBottomSheetView::MoveFocus(const SharedPtr<View>&
                     idx = _layoutOptions.size() - 1;
                 return _layoutOptions[idx];
             }
+            else if (direction == FocusMoveDirection::Down)
+            {
+                if (idx >= (int)_systemOptions.size())
+                    idx = _systemOptions.size() - 1;
+                return _systemOptions[idx];
+            }
+        }
+        idx++;
+    }
+    idx = 0;
+    for (auto& systemOption : _systemOptions)
+    {
+        if (currentFocus.GetPointer() == systemOption.GetPointer())
+        {
+            if (direction == FocusMoveDirection::Left)
+            {
+                if (--idx < 0)
+                    idx += _systemOptions.size();
+                return _systemOptions[idx];
+            }
+            else if (direction == FocusMoveDirection::Right)
+            {
+                if (++idx >= (int)_systemOptions.size())
+                    idx = 0;
+                return _systemOptions[idx];
+            }
+            else if (direction == FocusMoveDirection::Up)
+            {
+                if (idx >= (int)_sortOptions.size())
+                    idx = _sortOptions.size() - 1;
+                return _sortOptions[idx];
+            }
         }
         idx++;
     }
@@ -311,6 +453,10 @@ void DisplaySettingsBottomSheetView::SetGraphics(
     for (auto& sortOption : _sortOptions)
     {
         sortOption->SetGraphics(iconButtonVramToken);
+    }
+    for (auto& systemOption : _systemOptions)
+    {
+        systemOption->SetGraphics(iconButtonVramToken);
     }
 }
 

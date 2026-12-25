@@ -94,9 +94,9 @@ SPECS		:= $(BLOCKSDS)/sys/crts/ds_arm9.specs
 WARNFLAGS	:= -Wall
 
 ifeq ($(SOURCES_CPP),)
-	LIBS	+= -lc
+	LIBS	+= -lm -lc
 else
-	LIBS	+= -lstdc++ -lc
+	LIBS	+= -lstdc++ -lm -lc
 endif
 
 INCLUDEFLAGS	:= $(foreach path,$(INCLUDEDIRS),-I$(path)) \

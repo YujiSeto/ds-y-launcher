@@ -10,6 +10,10 @@ public:
     String<char, 16> language = "english";
     String<char, 64> theme = "material";
     String<char, 256> lastUsedFilePath = "";
+    String<char, 256> pkmnChestPath = "/_pico/tools/pkmn-chest.nds";
+    bool showSplash = true;
+    bool uiSfxEnabled = true;
+    bool showStatusBar = true;
     RomBrowserDisplaySettings romBrowserDisplaySettings;
 
     std::unique_ptr<FileAssociation[]> fileAssociations;

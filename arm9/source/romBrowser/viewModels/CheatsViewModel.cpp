@@ -1,12 +1,18 @@
 #include "common.h"
 #include "cheats/ICheatRepository.h"
 #include "fat/File.h"
+#include "romBrowser/FileType/Nds/NdsFileType.h"
 #include "CheatsViewModel.h"
 
 CheatsViewModel::CheatsViewModel(const FileInfo& romFileInfo, IRomBrowserController* romBrowserController)
     : _romFileInfo(romFileInfo), _romBrowserController(romBrowserController)
 {
     _categoryStack.fill({ nullptr, 0 });
+    if (_romFileInfo.GetFileType() != &NdsFileType::sInstance)
+    {
+        _state = State::NoCheats;
+        return;
+    }
     _loadCheatsTask = _romBrowserController->GetIoTaskQueue()->Enqueue([this] (const vu8& cancelRequested)
     {
         _cheats = _romBrowserController->GetCheatRepository().GetCheatsForGame(_romFileInfo.GetFastFileRef());
@@ -92,6 +98,7 @@ void CheatsViewModel::Close()
 
     if (_changed)
     {
+        _changed = false;
         // Save which cheats are enabled/disabled
         _romBrowserController->GetIoTaskQueue()->Enqueue(
             [romBrowserController = _romBrowserController, cheats = move(_cheats)] (const vu8& cancelRequested)
@@ -102,6 +109,25 @@ void CheatsViewModel::Close()
     }
 
     _romBrowserController->HideGameInfo();
+}
+
+void CheatsViewModel::LaunchPkmnChest()
+{
+    _categoryStack.fill({ nullptr, 0 });
+
+    if (_changed)
+    {
+        _changed = false;
+        // Save which cheats are enabled/disabled before launching PKMN-Chest
+        _romBrowserController->GetIoTaskQueue()->Enqueue(
+            [romBrowserController = _romBrowserController, cheats = move(_cheats)] (const vu8& cancelRequested)
+            {
+                romBrowserController->GetCheatRepository().UpdateEnabledCheatsForGame(cheats);
+                return TaskResult<void>::Completed();
+            });
+    }
+
+    _romBrowserController->LaunchPkmnChest();
 }
 
 void CheatsViewModel::DisableAllCheats()

@@ -35,6 +35,15 @@ public:
     /// @brief Closes the cheats panel.
     void Close();
 
+    /// @brief Saves any pending cheat changes and launches PKMN-Chest.
+    void LaunchPkmnChest();
+
+    /// @brief Returns whether the current game is marked as a favorite.
+    bool IsFavorite() const { return _romBrowserController->IsTriggerFileFavorite(); }
+
+    /// @brief Toggles favorite state for the current game.
+    void ToggleFavorite() { _romBrowserController->ToggleTriggerFileFavorite(); }
+
     /// @brief Disables all cheats.
     void DisableAllCheats();
 

@@ -15,14 +15,18 @@ RomBrowserTopScreenView::RomBrowserTopScreenView(
     SharedPtr<RomBrowserViewModel> viewModel,
     const RomBrowserDisplayMode* displayMode,
     const IThemeFileIconFactory* themeFileIconFactory,
-    const IRomBrowserViewFactory* romBrowserViewFactory)
+    const IRomBrowserViewFactory* romBrowserViewFactory,
+    const MaterialColorScheme* materialColorScheme,
+    const IFontRepository* fontRepository)
     : _viewModel(std::move(viewModel))
     , _themeFileIconFactory(themeFileIconFactory)
     , _fileInfoView(romBrowserViewFactory->CreateFileInfoView())
+    , _statusBarView(DsiStatusBarView::CreateShared(materialColorScheme, fontRepository))
     , _showCover(displayMode->ShowCoverOnTopScreen())
     , _coverPosition(romBrowserViewFactory->GetTopCoverPosition())
 {
     AddChildTail(_fileInfoView.GetPointer());
+    AddChildTail(_statusBarView.GetPointer());
 }
 
 void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
@@ -43,6 +47,22 @@ void RomBrowserTopScreenView::InitVram(const VramContext& vramContext)
 
 void RomBrowserTopScreenView::Update()
 {
+    auto* controller = _viewModel->GetRomBrowserController();
+    _statusBarView->SetVisible(controller->GetShowStatusBar());
+    switch (controller->GetBrowseMode())
+    {
+        case RomBrowserBrowseMode::Favorites:
+            _statusBarView->SetModeTitle(u"Favorites");
+            break;
+        case RomBrowserBrowseMode::Recents:
+            _statusBarView->SetModeTitle(u"Recent Games");
+            break;
+        case RomBrowserBrowseMode::Folder:
+        default:
+            _statusBarView->SetModeTitle(nullptr);
+            break;
+    }
+
     int selectedItem = _viewModel->GetSelectedItem();
     if (selectedItem != _lastSelectedItem && selectedItem >= 0)
     {

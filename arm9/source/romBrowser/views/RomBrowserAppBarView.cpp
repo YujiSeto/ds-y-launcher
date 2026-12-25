@@ -3,6 +3,7 @@
 #include "gui/GraphicsContext.h"
 #include "gui/VramContext.h"
 #include "backIcon.h"
+#include "pkmnChestIcon.h"
 #include "settingsIcon.h"
 #include "heartIcon.h"
 #include "recentIcon.h"
@@ -20,12 +21,24 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     const IRomBrowserViewFactory* romBrowserViewFactory)
     : _viewModel(viewModel)
 {
-    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 1, 1);
+    _appBarView = displayMode.CreateAppBarView(romBrowserViewFactory, 3, 2);
     AddChildTail(_appBarView.GetPointer());
 
     _appBarView->SetButtonAction(APP_BAR_BUTTON_BACK, [] (IconButtonView* sender, void* arg)
     {
         ((RomBrowserAppBarViewModel*)arg)->NavigateUp();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_FAVORITE, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->ShowFavorites();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_RECENT, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->ShowRecents();
+    }, _viewModel);
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_PKMN_CHEST, [] (IconButtonView* sender, void* arg)
+    {
+        ((RomBrowserAppBarViewModel*)arg)->LaunchPkmnChest();
     }, _viewModel);
     _appBarView->SetButtonAction(APP_BAR_BUTTON_DISPLAY_SETTINGS, [] (IconButtonView* sender, void* arg)
     {
@@ -43,6 +56,18 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         u32 backIconVramOffset = objVramManager->Alloc(backIconTilesLen);
         dma_ntrCopy32(3, backIconTiles, objVramManager->GetVramAddress(backIconVramOffset), backIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_BACK, backIconVramOffset);
+
+        u32 heartIconVramOffset = objVramManager->Alloc(heartIconTilesLen);
+        dma_ntrCopy32(3, heartIconTiles, objVramManager->GetVramAddress(heartIconVramOffset), heartIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_FAVORITE, heartIconVramOffset);
+
+        u32 recentIconVramOffset = objVramManager->Alloc(recentIconTilesLen);
+        dma_ntrCopy32(3, recentIconTiles, objVramManager->GetVramAddress(recentIconVramOffset), recentIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_RECENT, recentIconVramOffset);
+
+        u32 pkmnChestIconVramOffset = objVramManager->Alloc(pkmnChestIconTilesLen);
+        dma_ntrCopy32(3, pkmnChestIconTiles, objVramManager->GetVramAddress(pkmnChestIconVramOffset), pkmnChestIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_PKMN_CHEST, pkmnChestIconVramOffset);
 
         u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
         dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);

@@ -7,6 +7,8 @@ enum class RomBrowserState
     GameInfo,
     LoadingFolder,
     Launching,
+    CheckingPkmnChest,
+    PkmnChestNotFound,
     DisplaySettings,
     GoingToSettingsScreen
 };

@@ -30,6 +30,8 @@
 #include "themes/ITheme.h"
 #include "animation/Animator.h"
 
+class ThemeInfo;
+
 class alignas(32) App : public IProcess
 {
 public:
@@ -101,17 +103,20 @@ private:
     IconButton2DView::VramToken _iconButtonViewVram;
 
     bool _vcountIrqStarted = false;
+    bool _isDarkTheme = false;
 
     Point _lastTouchPoint = Point(0, 0);
 
     void InitVramMapping() const;
-    void DisplaySplashScreen() const;
-    void LoadTheme();
+    void DisplaySplashScreen(bool darkTheme) const;
+    void LoadTheme(const ThemeInfo* themeInfo);
     void VCountIrq();
     void HandleInput();
     void HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState);
     void HandleShowGameInfoTrigger();
     void HandleHideGameInfoTrigger();
+    void HandleShowPkmnChestNotFoundTrigger();
+    void HandleHidePkmnChestNotFoundTrigger();
     void HandleShowDisplaySettingsTrigger();
     void HandleHideDisplaySettingsTrigger();
     void HandleNavigateTrigger();

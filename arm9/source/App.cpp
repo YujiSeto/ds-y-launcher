@@ -21,16 +21,24 @@
 #include "romBrowser/Theme/Material/MaterialThemeFileIconFactory.h"
 #include "romBrowser/views/NdsGameDetailsBottomSheetView.h"
 #include "romBrowser/views/cheats/CheatsBottomSheetView.h"
+#include "romBrowser/views/PkmnChestNotFoundBottomSheetView.h"
 #include "romBrowser/views/DisplaySettingsBottomSheetView.h"
 #include "bgm/AudioStreamPlayer.h"
 #include "bgm/BgmService.h"
 #include "themes/ThemeInfoFactory.h"
 #include "themes/ThemeFactory.h"
 #include "gui/Gx.h"
+#include "sfx/UiSfx.h"
 #include "splashTop.h"
 #include "App.h"
 
 #define SPLASH_FRAMES       44
+
+static constexpr u16 sSplashTopDarkPal[16] alignas(4) =
+{
+    0x7C1F, 0x0C62, 0x14A4, 0x2507, 0x398B, 0x4A10, 0x1CC6, 0x3DCD,
+    0x5ED5, 0x7BBD, 0x41CD, 0x0C62, 0x0C62, 0x0C62, 0x0C62, 0x0C62
+};
 
 App::App(IAppSettingsService& appSettingsService, IBgmService& bgmService)
     : _mainObjPltt(GFX_PLTT_OBJ_MAIN)
@@ -65,12 +73,19 @@ void App::InitVramMapping() const
     mem_setVramIMapping(MEM_VRAM_I_SUB_OBJ_00000);
 }
 
-void App::DisplaySplashScreen() const
+void App::DisplaySplashScreen(bool darkTheme) const
 {
     dma_ntrCopy32(3, splashTopTiles, GFX_BG_SUB, splashTopTilesLen);
     dma_ntrCopy32(3, splashTopMap, (u8*)GFX_BG_SUB + 0x3000, splashTopMapLen);
     mem_setVramHMapping(MEM_VRAM_H_LCDC);
-    dma_ntrCopy32(3, splashTopPal, (void*)0x0689A000, splashTopPalLen);
+    if (darkTheme)
+    {
+        dma_ntrCopy32(3, sSplashTopDarkPal, (void*)0x0689A000, sizeof(sSplashTopDarkPal));
+    }
+    else
+    {
+        dma_ntrCopy32(3, splashTopPal, (void*)0x0689A000, splashTopPalLen);
+    }
     mem_setVramHMapping(MEM_VRAM_H_SUB_BG_EXT_PLTT_SLOT_0123);
 
     VBlank::Wait();
@@ -84,19 +99,12 @@ void App::DisplaySplashScreen() const
     REG_BLDCNT_SUB = 0x3D42;
     REG_BLDALPHA_SUB = 0x10;
     REG_MASTER_BRIGHT_SUB = 0;
+    REG_MASTER_BRIGHT = darkTheme ? 0x8010 : 0x4010;
 }
 
-void App::LoadTheme()
+void App::LoadTheme(const ThemeInfo* themeInfo)
 {
-    ThemeInfoFactory themeInfoFactory;
-    auto themeInfo = themeInfoFactory.CreateFromThemeFolder(_appSettingsService.GetAppSettings().theme);
-    if (!themeInfo)
-    {
-        LOG_DEBUG("Failed to load theme '%s'. Using fallback theme.\n", _appSettingsService.GetAppSettings().theme.GetString());
-        themeInfo = themeInfoFactory.CreateFallbackTheme();
-    }
-    _theme = ThemeFactory().CreateFromThemeInfo(themeInfo.get());
-    themeInfo.reset();
+    _theme = ThemeFactory().CreateFromThemeInfo(themeInfo);
     _theme->LoadRomBrowserResources(_mainVramContext, _subVramContext);
     _topBackground = _theme->CreateRomBrowserTopBackground();
     _topBackground->LoadResources(*_theme, _subVramContext);
@@ -112,7 +120,33 @@ void App::VCountIrq()
 void App::Run()
 {
     InitVramMapping();
-    DisplaySplashScreen();
+    UiSfx::Initialize();
+    UiSfx::SetEnabled(_appSettingsService.GetAppSettings().uiSfxEnabled);
+
+    ThemeInfoFactory themeInfoFactory;
+    auto themeInfo = themeInfoFactory.CreateFromThemeFolder(_appSettingsService.GetAppSettings().theme);
+    if (!themeInfo)
+    {
+        LOG_DEBUG("Failed to load theme '%s'. Using fallback theme.\n", _appSettingsService.GetAppSettings().theme.GetString());
+        themeInfo = themeInfoFactory.CreateFallbackTheme();
+    }
+    _isDarkTheme = themeInfo->GetIsDarkTheme();
+
+    bool showSplash = _appSettingsService.GetAppSettings().showSplash;
+    if (showSplash)
+    {
+        DisplaySplashScreen(_isDarkTheme);
+    }
+    else
+    {
+        VBlank::Wait();
+        sys_setMainEngineToBottomScreen();
+        REG_DISPCNT_SUB = 0x40211015;
+        REG_BLDCNT_SUB = 0;
+        u16 fadeMask = _isDarkTheme ? 0x8000 : 0x4000;
+        REG_MASTER_BRIGHT_SUB = fadeMask | 0x10;
+        REG_MASTER_BRIGHT = fadeMask | 0x10;
+    }
     gx_init();
 
     _chipViewVram = ChipView::UploadGraphics(_mainObjVram);
@@ -124,7 +158,8 @@ void App::Run()
 
     _dialogPresenter.InitVram();
 
-    LoadTheme();
+    LoadTheme(themeInfo.get());
+    themeInfo.reset();
 
     _ioTaskQueue.StartThread(1, _ioTaskThreadStack, sizeof(_ioTaskThreadStack));
     _bgTaskQueue.StartThread(2, _bgTaskThreadStack, sizeof(_bgTaskThreadStack));
@@ -180,7 +215,9 @@ void App::Run()
         return TaskResult<void>::Completed();
     });
 
-    _fadeAnimator = Animator(16, 0, 16, &md::sys::motion::easing::linear);
+    _fadeAnimator = showSplash
+        ? Animator(16, 0, 16, &md::sys::motion::easing::linear)
+        : Animator(0);
 
     MainLoop();
 
@@ -191,7 +228,10 @@ void App::Run()
 
 void App::MainLoop()
 {
-    bool fadeIn = true;
+    bool showSplash = _appSettingsService.GetAppSettings().showSplash;
+    bool fadeIn = showSplash;
+    bool revealWithoutSplash = !showSplash;
+    u16 fadeMask = _isDarkTheme ? 0x8000 : 0x4000;
     int fadeWaitFrames = SPLASH_FRAMES;
     while (true)
     {
@@ -199,11 +239,17 @@ void App::MainLoop()
         Draw();
         VBlank::Wait();
         VBlank();
+        if (revealWithoutSplash)
+        {
+            revealWithoutSplash = false;
+            REG_MASTER_BRIGHT = 0;
+            REG_MASTER_BRIGHT_SUB = 0;
+        }
         if (_exit)
         {
             bool fadeComplete = _fadeAnimator.Update();
-            REG_MASTER_BRIGHT = 0x4000 | _fadeAnimator.GetValue();
-            REG_MASTER_BRIGHT_SUB = 0x4000 | _fadeAnimator.GetValue();
+            REG_MASTER_BRIGHT = fadeMask | _fadeAnimator.GetValue();
+            REG_MASTER_BRIGHT_SUB = fadeMask | _fadeAnimator.GetValue();
             if (fadeComplete)
             {
                 break;
@@ -215,7 +261,7 @@ void App::MainLoop()
             {
                 fadeWaitFrames--;
                 REG_BLDALPHA_SUB = 16;
-                REG_MASTER_BRIGHT = 0x4010;
+                REG_MASTER_BRIGHT = fadeMask | 0x10;
             }
             else
             {
@@ -231,7 +277,7 @@ void App::MainLoop()
                 {
                     int fade = _fadeAnimator.GetValue();
                     REG_BLDALPHA_SUB = ((16 - fade) << 8) | fade;
-                    REG_MASTER_BRIGHT = 0x4000 | fade;
+                    REG_MASTER_BRIGHT = fadeMask | fade;
                 }
             }
         }
@@ -250,8 +296,27 @@ void App::HandleTrigger(RomBrowserStateTrigger trigger, RomBrowserState newState
     {
         case RomBrowserStateTrigger::None:
         case RomBrowserStateTrigger::Launch:
+        case RomBrowserStateTrigger::PkmnChestFound:
         case RomBrowserStateTrigger::GotoSettingsScreen:
         {
+            break;
+        }
+        case RomBrowserStateTrigger::LaunchPkmnChest:
+        {
+            if (_dialogPresenter.IsBottomSheetVisible())
+            {
+                _dialogPresenter.CloseDialog();
+            }
+            break;
+        }
+        case RomBrowserStateTrigger::PkmnChestNotFound:
+        {
+            HandleShowPkmnChestNotFoundTrigger();
+            break;
+        }
+        case RomBrowserStateTrigger::HidePkmnChestNotFound:
+        {
+            HandleHidePkmnChestNotFoundTrigger();
             break;
         }
         case RomBrowserStateTrigger::ShowGameInfo:
@@ -312,10 +377,25 @@ void App::HandleHideGameInfoTrigger()
         _romBrowserBottomScreenView->Focus(_focusManager);
 }
 
+void App::HandleShowPkmnChestNotFoundTrigger()
+{
+    auto dialog = PkmnChestNotFoundBottomSheetView::CreateShared(
+        &_romBrowserController, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+    _dialogPresenter.ShowDialog(std::move(dialog));
+}
+
+void App::HandleHidePkmnChestNotFoundTrigger()
+{
+    _dialogPresenter.CloseDialog();
+    if (!_dialogPresenter.GetOldFocus())
+        _romBrowserBottomScreenView->Focus(_focusManager);
+}
+
 void App::HandleShowDisplaySettingsTrigger()
 {
     auto displaySettingsDialog = DisplaySettingsBottomSheetView::CreateShared(
-        &_displaySettingsBottomSheetViewModel, &_theme->GetMaterialColorScheme(), _theme->GetFontRepository());
+        &_displaySettingsBottomSheetViewModel, &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository(), &_focusManager);
     displaySettingsDialog->SetGraphics(_iconButtonViewVram);
     _dialogPresenter.ShowDialog(std::move(displaySettingsDialog));
 }
@@ -343,7 +423,9 @@ void App::HandleFolderLoadDoneTrigger()
         _romBrowserController.GetRomBrowserViewModel(),
         displayMode,
         _theme->GetThemeFileIconFactory(),
-        _theme->GetRomBrowserViewFactory());
+        _theme->GetRomBrowserViewFactory(),
+        &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository());
     _romBrowserTopScreenView->InitVram(_subVramContext);
     _romBrowserBottomScreenView->RomBrowserViewModelInvalidated(_mainVramContext);
     if (!_focusManager.GetCurrentFocus())
@@ -368,7 +450,9 @@ void App::HandleChangeDisplayModeTrigger(RomBrowserState newState)
         _romBrowserController.GetRomBrowserViewModel(),
         displayMode,
         _theme->GetThemeFileIconFactory(),
-        _theme->GetRomBrowserViewFactory());
+        _theme->GetRomBrowserViewFactory(),
+        &_theme->GetMaterialColorScheme(),
+        _theme->GetFontRepository());
     _romBrowserTopScreenView->InitVram(_subVramContext);
     _romBrowserBottomScreenView->RomBrowserViewModelInvalidated(_mainVramContext);
     if (newState == RomBrowserState::Browser)
@@ -393,6 +477,7 @@ void App::Update()
     bool isRomBrowserVisible = _romBrowserBottomScreenViewModel.IsRomBrowserVisible();
     if (isRomBrowserVisible && !_exit &&
         curState != RomBrowserState::Launching &&
+        curState != RomBrowserState::CheckingPkmnChest &&
         curState != RomBrowserState::GoingToSettingsScreen)
     {
         HandleInput();

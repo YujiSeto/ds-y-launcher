@@ -1,82 +1,122 @@
-# Pico Launcher
-This repository contains Pico Launcher, which is a front-end for [Pico Loader](https://github.com/LNH-team/pico-loader).
+# DS Y Launcher
 
-![Horizontal display mode with custom theme](docs/images/HorizontalCustom.png)
-![Banner list display mode](docs/images/List.png)
-![Coverflow display mode](docs/images/Coverflow.png)
+**DS Y Launcher** is a **turbo-charged fork** of [Pico Launcher](https://github.com/LNH-team/pico-launcher) by the **LNH Team**, built as a fast, modern, native-feeling **Nintendo DSi / DS OS** front-end for [Pico Loader](https://github.com/LNH-team/pico-loader) and the **DSpico** flashcart (on Nintendo DS, DS Lite, DSi, and 3DS / New 3DS LL).
 
-## Features
-- Can load homebrew and retail games using [Pico Loader](https://github.com/LNH-team/pico-loader).
-- Various display modes
-    - Horizontal and vertical icon grid
-    - Banner list
-    - Coverflow
-- [File associations](docs/FileAssociations.md)
-- [Custom Icons, Banners & Covers](docs/Customization.md)
-- [Material Design 3 and custom themes](docs/Themes.md)
-- Support for background music (see [Themes](docs/Themes.md))
-- Support for cheats (See [Cheats](docs/Cheats.md))
+It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Design 3 engine, while supercharging it with classic **Nintendo DSi OS** features, dynamic dark mode, Favorites & Recent Games hubs, synthesized UI sound effects, on-screen system settings, and built-in **PKMN-Chest** Pokémon save editor integration.
 
-General usage documentation can be found here: [Usage](docs/Usage.md).
+---
 
-## Setup & Configuration
-We recommend using WSL (Windows Subsystem for Linux), or MSYS2 to compile this repository.
-The steps provided will assume you already have one of those environments set up.
+## What's New in DS Y Launcher (Turbo-Charged Over Pico Launcher)
 
-1. Install [BlocksDS](https://blocksds.skylyrac.net/docs/setup/)
+### Native Nintendo DSi / DS OS Experience
+- **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), hardware mode badge (`DSi` or `DS`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
+- **Favorites & Recent Games Hubs:** Pin up to 32 favorite games across any subfolder (`/_pico/favorites.json`) and automatically track your last 16 played titles in most-recently-used order (`/_pico/recents.json`), accessible right from the App Bar (`♥` and `🕒` buttons) with full cover art, animated DSi icons, and cheat support.
+- **Hardware UI Sound Effects (SFX):** Subtle Nintendo DSi-inspired cursor clicks, confirm chimes, back swooshes, and launch arpeggios synthesized on ARM9 and played over dedicated ARM7 PCM hardware channel 2 without interfering with `.bcstm` background music.
+- **On-Screen System Settings:** Toggle **Boot Splash Screen**, **UI Sound Effects**, and **DSi Top Status Bar** directly inside the launcher's Settings sheet—no need to pull your microSD card to edit JSON files.
 
-## Compiling
+### Minimalist Nintendo DS Look & Dynamic Dark Mode
+- **Dynamic Dark Mode Themes Included:** Ships with **Material Dark** (`material_dark`) and a minimalist monochrome **DS Dark** (`ds_dark`) theme in `/_pico/themes/`, alongside light **Material Design 3** and **Raspberry**.
+- **Automatic Dark Splash & Black Fades:** Whenever a theme with `"darkTheme": true` is active, the classic Nintendo DS boot splash automatically switches to a dark charcoal/silver palette and all screen transitions fade to/from black instead of flashing bright white.
+- **Minimalist Nintendo DS Icons (`icon.bmp` & `icon_dark.bmp`):** Includes matching light and dark 32×32 minimalist dual-screen Nintendo DS icons (ready for both `LAUNCHER.nds` via `DARK_ICON=1` and custom `dspico-bootloader` Hybrid firmware on modded 3DS systems—see [Custom 3DS HOME Menu Icon Guide](docs/Custom3DSIcon.md)).
 
-1. Run `make`
+### Built-In PKMN-Chest Integration (On-Console Pokémon Save Editor)
+- **One-Tap Launch:** Open [PKMN-Chest](https://github.com/Universal-Team/pkmn-chest) (Gen 3–5 Pokémon Bank & save editor) directly from the **Pokéball** button on the App Bar, or inside any NDS/GBA game's `Y` menu (Pokéball icon or **`SELECT`**).
+- **Smart Auto-Detection & Safe Fallback:** Automatically searches `/_pico/tools/pkmn-chest.nds`, `/_nds/pkmn-chest/pkmn-chest.nds`, `/_nds/pkmn-chest.nds`, and `/pkmn-chest.nds` (or a custom `pkmnChestPath` in `settings.json`), preserves your `lastUsedFilePath`, skips game cheats, and shows a clean instructional prompt if the file is missing.
 
-The launcher can be found in the root directory under the name `LAUNCHER.nds`.
+---
 
-2. Copy `LAUNCHER.nds` to your SD card.
-    - If you are using DSpico, rename to `_picoboot.nds` and place it in the root of your SD card.
-3. Copy the `_pico` pico folder to the root of your SD card.
+## Core Inherited Features from Pico Launcher
+- Fast booting of retail NDS games, DSiWare, and homebrew via [Pico Loader](https://github.com/LNH-team/pico-loader)
+- Four display modes: Horizontal Icon Grid, Vertical Icon Grid, Banner List, and Coverflow
+- [File associations](docs/FileAssociations.md) (launch GBA, GB/GBC, NES, SNES, etc. directly via emulators)
+- [Custom Icons, Animated Banners & Covers](docs/Customization.md)
+- [Material Design 3 & Custom Themes + `.bcstm` Background Music](docs/Themes.md)
+- [Action Replay Cheats (`usrcheat.dat`)](docs/Cheats.md)
 
-> [!NOTE]
-> To use Pico Launcher, the Pico Loader files (`aplist.bin`, `savelist.bin`, `picoLoader7.bin` and `picoLoader9.bin`) must also be present in the `/_pico` folder on your SD card.
+---
 
-For DSpico the final directory structure will look like this:
-```
+## SD Card Installation
+
+1. Download the latest release zip from the [Releases](https://github.com/YujiSeto/pico-launcher/releases) page (or compile from source).
+2. Copy `LAUNCHER.nds` (or `LAUNCHER_dark.nds` if you prefer the dark icon embedded in the ROM) to the root of your SD card and rename it to **`_picoboot.nds`** (for DSpico).
+3. Copy the `_pico/` folder to the root of your SD card.
+4. Make sure the [Pico Loader](https://github.com/LNH-team/pico-loader) binaries (`aplist.bin`, `savelist.bin`, `picoLoader7.bin`, and `picoLoader9.bin`) are also placed inside `/_pico/`.
+5. *(Optional)* Download `pkmn-chest.nds` from [Universal-Team/pkmn-chest](https://github.com/Universal-Team/pkmn-chest/releases) and place it at `/_pico/tools/pkmn-chest.nds`.
+6. *(Optional — Modded 3DS / New 3DS LL)* Follow [docs/Custom3DSIcon.md](docs/Custom3DSIcon.md) to replace the default *"Nintendo DS Demonstration"* cartridge banner on your 3DS HOME Menu with the minimalist Nintendo DS icon (`icon.bmp` or `icon_dark.bmp`).
+
+```text
 .
-├── _pico
-│   ├── themes
-│   │   ├── material
-│   │   │   └── theme.json
-│   │   └── raspberry
-│   │       ├── bannerListCell.bin
-│   │       ├── bannerListCellPltt.bin
-│   │       ├── bannerListCellSelected.bin
-│   │       ├── bannerListCellSelectedPltt.bin
-│   │       ├── bottombg.bin
-│   │       ├── gridcell.bin
-│   │       ├── gridcellPltt.bin
-│   │       ├── gridcellSelected.bin
-│   │       ├── gridcellSelectedPltt.bin
-│   │       ├── scrim.bin
-│   │       ├── scrimPltt.bin
-│   │       ├── theme.json
-│   │       └── topbg.bin
+├── _pico/
+│   ├── themes/
+│   │   ├── material/
+│   │   ├── material_dark/
+│   │   ├── ds_dark/
+│   │   └── raspberry/
+│   ├── tools/
+│   │   └── pkmn-chest.nds      (optional)
 │   ├── aplist.bin
 │   ├── savelist.bin
 │   ├── picoLoader7.bin
-│   └── picoLoader9.bin
+│   ├── picoLoader9.bin
+│   ├── settings.json           (auto-generated)
+│   ├── favorites.json          (auto-generated)
+│   └── recents.json            (auto-generated)
 └── _picoboot.nds
 ```
-Note: If you want to play DSiWare on the DSpico, additional files are required. See the [Pico Loader](https://github.com/LNH-team/pico-loader) readme for more information.
 
-## License
+---
 
-Icons by [icons8](https://icons8.com/)
+## Controls & Documentation
 
-This project is licensed under the Zlib license. For details, see `LICENSE.txt`.
+| Input | Action |
+|---|---|
+| **D-Pad / Stylus** | Navigate games, folders, and toolbar buttons |
+| **A / Tap** | Open folder or launch game / homebrew |
+| **B / Back Icon** | Go to parent folder, exit Favorites/Recents, or close panel |
+| **L / R** | Fast scroll in large folders |
+| **Y / Long Press** | Open Game Panel (Cheats, Favorite toggle `R`, PKMN-Chest `SELECT`) |
+| **App Bar `♥` / `🕒`** | Toggle **Favorites** or **Recent Games** view |
+| **App Bar Pokéball** | Launch **PKMN-Chest** save editor |
+| **App Bar Gear** | Open **Settings** (Layout, Sorting, System toggles, Theme Selector) |
 
-Additional licenses may apply to the project. For details, see the `license` directory.
+Detailed guides:
+- [Usage & Settings](docs/Usage.md)
+- [PKMN-Chest Integration](docs/PkmnChest.md)
+- [Custom 3DS HOME Menu Icon (DSpico Hybrid Firmware)](docs/Custom3DSIcon.md)
+- [Themes & Background Music](docs/Themes.md)
+- [Custom Icons, Banners & Covers](docs/Customization.md)
+- [File Associations](docs/FileAssociations.md)
+- [Cheats](docs/Cheats.md)
 
-## Contributors
-- [@Gericom](https://github.com/Gericom)
-- [@XLuma](https://github.com/XLuma)
-- [@Dartz150](https://github.com/Dartz150)
-- [@lifehackerhansol](https://github.com/lifehackerhansol)
+---
+
+## Compiling from Source
+
+### Using Docker (Recommended — Linux / macOS / Windows)
+```bash
+# Clone with submodules
+git clone --recursive https://github.com/YujiSeto/pico-launcher.git
+cd pico-launcher
+
+# Standard build (light minimalist DS icon)
+docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make -j4
+
+# Optional: build with the dark minimalist DS icon
+docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make DARK_ICON=1 -j4
+```
+
+### Using Local BlocksDS
+1. Install [BlocksDS](https://blocksds.skylyrac.net/docs/setup/).
+2. Run `make` (or `make DARK_ICON=1` for the dark icon).
+3. Copy the resulting `LAUNCHER.nds` to your SD card as `_picoboot.nds`.
+
+---
+
+## Credits & License
+
+DS Y Launcher is a fork of [LNH-team/pico-launcher](https://github.com/LNH-team/pico-launcher), licensed under the **Zlib License** (see [LICENSE.txt](LICENSE.txt) and the `licenses/` directory).
+
+- **Original Pico Launcher & Pico Loader (LNH Team):** [@Gericom](https://github.com/Gericom), [@XLuma](https://github.com/XLuma), [@Dartz150](https://github.com/Dartz150), [@lifehackerhansol](https://github.com/lifehackerhansol)
+- **DS Y Launcher Enhancements:** [@YujiSeto](https://github.com/YujiSeto)
+- **PKMN-Chest:** [Universal-Team](https://github.com/Universal-Team/pkmn-chest)
+- **Base Icons:** [icons8](https://icons8.com/)

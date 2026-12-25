@@ -2,6 +2,7 @@
 #include "IconGridItemView.h"
 #include "gui/GraphicsContext.h"
 #include "gui/input/InputProvider.h"
+#include "sfx/UiSfx.h"
 #include "RomBrowserView.h"
 
 RomBrowserView::RomBrowserView(
@@ -29,7 +30,13 @@ void RomBrowserView::Update()
 {
     _fileRecyclerAdapter->SetIconFrameCounter(_viewModel->GetIconFrameCounter());
     _fileGridView->Update();
-    _viewModel->SetSelectedItem(_fileGridView->GetSelectedItem());
+    int oldSelected = _viewModel->GetSelectedItem();
+    int newSelected = _fileGridView->GetSelectedItem();
+    if (oldSelected >= 0 && newSelected >= 0 && newSelected != oldSelected)
+    {
+        UiSfx::Play(UiSfx::Sound::Move);
+    }
+    _viewModel->SetSelectedItem(newSelected);
 }
 
 SharedPtr<View> RomBrowserView::MoveFocus(const SharedPtr<View>& currentFocus, FocusMoveDirection direction, View* source)

@@ -12,6 +12,13 @@ class IIconRepository;
 class IBannerRepository;
 class ICheatRepository;
 
+enum class RomBrowserBrowseMode
+{
+    Folder,
+    Favorites,
+    Recents
+};
+
 class IRomBrowserController
 {
 public:
@@ -19,12 +26,27 @@ public:
 
     virtual void NavigateUp() = 0;
     virtual void NavigateToPath(const TCHAR* name) = 0;
+    virtual void ShowFavorites() = 0;
+    virtual void ShowRecents() = 0;
+    virtual RomBrowserBrowseMode GetBrowseMode() const = 0;
     virtual void LaunchFile(const FileInfo& fileInfo) = 0;
+    virtual void LaunchPkmnChest() = 0;
+    virtual void HidePkmnChestNotFound() = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
     virtual void ShowDisplaySettings() = 0;
     virtual void HideDisplaySettings() = 0;
     virtual void GotoSettingsScreen() = 0;
+
+    virtual const char* GetConfiguredPkmnChestPath() const = 0;
+    virtual bool IsTriggerFileFavorite() const = 0;
+    virtual void ToggleTriggerFileFavorite() = 0;
+    virtual bool GetShowSplash() const = 0;
+    virtual void SetShowSplash(bool showSplash) = 0;
+    virtual bool GetUiSfxEnabled() const = 0;
+    virtual void SetUiSfxEnabled(bool enabled) = 0;
+    virtual bool GetShowStatusBar() const = 0;
+    virtual void SetShowStatusBar(bool showStatusBar) = 0;
 
     virtual void Update() = 0;
 

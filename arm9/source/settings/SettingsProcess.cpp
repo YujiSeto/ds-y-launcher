@@ -132,6 +132,7 @@ void SettingsProcess::LoadTheme()
         LOG_DEBUG("Failed to load theme '%s'. Using fallback theme.\n", _appSettingsService.GetAppSettings().theme.GetString());
         themeInfo = themeInfoFactory.CreateFallbackTheme();
     }
+    _isDarkTheme = themeInfo->GetIsDarkTheme();
     _theme = ThemeFactory().CreateFromThemeInfo(themeInfo.get());
     themeInfo.reset();
     _theme->LoadRomBrowserResources(_mainVramContext, _subVramContext);
@@ -144,6 +145,7 @@ void SettingsProcess::LoadTheme()
 void SettingsProcess::MainLoop()
 {
     bool fadeIn = true;
+    u16 fadeMask = _isDarkTheme ? 0x8000 : 0x4000;
     while (true)
     {
         Update();
@@ -153,8 +155,8 @@ void SettingsProcess::MainLoop()
         if (_exit)
         {
             bool fadeComplete = _fadeAnimator.Update();
-            REG_MASTER_BRIGHT = 0x4000 | _fadeAnimator.GetValue();
-            REG_MASTER_BRIGHT_SUB = 0x4000 | _fadeAnimator.GetValue();
+            REG_MASTER_BRIGHT = fadeMask | _fadeAnimator.GetValue();
+            REG_MASTER_BRIGHT_SUB = fadeMask | _fadeAnimator.GetValue();
             if (fadeComplete)
             {
                 break;
@@ -173,8 +175,8 @@ void SettingsProcess::MainLoop()
             else
             {
                 int fade = _fadeAnimator.GetValue();
-                REG_MASTER_BRIGHT = 0x4000 | fade;
-                REG_MASTER_BRIGHT_SUB = 0x4000 | fade;
+                REG_MASTER_BRIGHT = fadeMask | fade;
+                REG_MASTER_BRIGHT_SUB = fadeMask | fade;
             }
         }
     }

@@ -2,12 +2,15 @@
 #include "core/SharedPtr.h"
 #include "gui/views/ViewContainer.h"
 #include "BannerView.h"
+#include "DsiStatusBarView.h"
 #include "gui/views/LabelView.h"
 #include "../FileType/FileIcon.h"
 #include "../DisplayMode/RomBrowserDisplayMode.h"
 
 class RomBrowserViewModel;
 class IRomBrowserViewFactory;
+class MaterialColorScheme;
+class IFontRepository;
 
 class RomBrowserTopScreenView : public ViewContainer
 {
@@ -27,6 +30,7 @@ private:
     SharedPtr<RomBrowserViewModel> _viewModel;
     const IThemeFileIconFactory* _themeFileIconFactory;
     SharedPtr<BannerView> _fileInfoView;
+    SharedPtr<DsiStatusBarView> _statusBarView;
     std::unique_ptr<FileIcon> _selectedFileIcon;
     SharedPtr<FileCover> _selectedFileCover;
     int _lastSelectedItem = -1;
@@ -38,5 +42,7 @@ private:
     RomBrowserTopScreenView(SharedPtr<RomBrowserViewModel> viewModel,
         const RomBrowserDisplayMode* displayMode,
         const IThemeFileIconFactory* themeFileIconFactory,
-        const IRomBrowserViewFactory* romBrowserViewFactory);
+        const IRomBrowserViewFactory* romBrowserViewFactory,
+        const MaterialColorScheme* materialColorScheme,
+        const IFontRepository* fontRepository);
 };

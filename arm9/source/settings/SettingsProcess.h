@@ -68,6 +68,7 @@ private:
     IconButton2DView::VramToken _iconButtonViewVram;
 
     bool _vcountIrqStarted = false;
+    bool _isDarkTheme = false;
 
     Point _lastTouchPoint = Point(0, 0);
 

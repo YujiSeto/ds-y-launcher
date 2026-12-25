@@ -9,6 +9,10 @@ enum class RomBrowserStateTrigger
     HideGameInfo,
     FolderLoadDone,
     Launch,
+    LaunchPkmnChest,
+    PkmnChestFound,
+    PkmnChestNotFound,
+    HidePkmnChestNotFound,
     ShowDisplaySettings,
     HideDisplaySettings,
     GotoSettingsScreen

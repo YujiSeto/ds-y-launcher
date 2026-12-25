@@ -109,6 +109,37 @@ static void clearSoundRegisters()
     }
 }
 
+static void updateBatteryStatus()
+{
+    u16 status = SHARED_BATTERY_VALID;
+    if (isDSiMode())
+    {
+        u8 batt = mcu_readReg(MCU_REG_BATT_INFO);
+        if (batt & 0x80)
+        {
+            status |= SHARED_BATTERY_CHARGING;
+        }
+        u8 rawLevel = batt & 0x0F;
+        u8 bars = 4;
+        if (rawLevel <= 3)
+            bars = 1;
+        else if (rawLevel <= 7)
+            bars = 2;
+        else if (rawLevel <= 11)
+            bars = 3;
+        status |= bars;
+    }
+    else
+    {
+        if (pmic_isExternalPowerConnected())
+        {
+            status |= SHARED_BATTERY_CHARGING;
+        }
+        status |= pmic_isBatteryLow() ? 1 : 4;
+    }
+    SHARED_BATTERY_STATUS = status;
+}
+
 static void initializeArm7()
 {
     rtos_initIrq();
@@ -151,6 +182,7 @@ static void initializeArm7()
     }
 
     touch_init();
+    updateBatteryStatus();
 
     ipc_setArm7SyncBits(7);
 }
@@ -225,6 +257,7 @@ int main()
     sState = Arm7State::Idle;
     initializeArm7();
 
+    u32 batteryPollCounter = 0;
     while (true)
     {
         rtos_waitEvent(&sVCountEvent, true, true);
@@ -237,6 +270,11 @@ int main()
             SHARED_TOUCH_Y = touchPos.py;
         }
         SHARED_KEY_XY = keys;
+        if (++batteryPollCounter >= 60)
+        {
+            batteryPollCounter = 0;
+            updateBatteryStatus();
+        }
         updateArm7();
     }
 

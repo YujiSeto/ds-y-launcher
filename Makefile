@@ -12,9 +12,14 @@ export LIBTWL           ?= $(shell pwd)/libs/libtwl
 
 NAME		:= 	LAUNCHER
 
-GAME_TITLE	:= Pico Launcher
-GAME_AUTHOR	:= LNH team
-GAME_ICON	:= icon.bmp
+GAME_TITLE	:= Nintendo DS
+GAME_SUBTITLE	:= DS Y Launcher
+GAME_AUTHOR	:= YujiSeto
+ifeq ($(DARK_ICON),1)
+    GAME_ICON	:= icon_dark.bmp
+else
+    GAME_ICON	:= icon.bmp
+endif
 
 # DLDI and internal SD slot of DSi
 # --------------------------------
@@ -93,7 +98,7 @@ else
     GAME_FULL_TITLE := $(GAME_TITLE);$(GAME_SUBTITLE);$(GAME_AUTHOR)
 endif
 
-$(ROM): arm9 arm7
+$(ROM): arm9 arm7 $(GAME_ICON)
 	@echo "  NDSTOOL $@"
 	$(V)$(BLOCKSDS)/tools/ndstool/ndstool -c $@ \
 		-7 build/arm7.elf -9 build/arm9.elf \

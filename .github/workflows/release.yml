@@ -1,39 +1,47 @@
-name: Build Pico Launcher release
+name: Build DS Y Launcher release
 
 on:
   release:
     types: [published]
 
 jobs:
-  pico_launcher:
+  ds_y_launcher:
     runs-on: ubuntu-latest
     container: skylyrac/blocksds:slim-v1.16.0
-    name: Build Pico Launcher
+    name: Build DS Y Launcher
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
         with:
           submodules: true
       - name: Install zip
-        run:
-          apt-get update && apt-get -y install zip
-      - name: Run build script
         run: |
-          make
+          apt-get update && apt-get -y install zip
+      - name: Build light and dark icon variants
+        run: |
+          make -j4
+          cp LAUNCHER.nds LAUNCHER_light.nds
+          rm -f LAUNCHER.nds
+          make DARK_ICON=1 -j4
+          cp LAUNCHER.nds LAUNCHER_dark.nds
+          mv LAUNCHER_light.nds LAUNCHER.nds
       - name: Publish build to GH Actions
         uses: actions/upload-artifact@v4
         with:
           path: |
             _pico/
             LAUNCHER.nds
-          name: Pico_Launcher
+            LAUNCHER_dark.nds
+            icon.bmp
+            icon_dark.bmp
+          name: DS_Y_Launcher
       - name: Package for release
         run: |
-          mkdir Pico_Launcher
-          cp -r _pico/ LAUNCHER.nds Pico_Launcher
-          cd Pico_Launcher && zip -r $PWD.zip *
+          mkdir -p DS_Y_Launcher
+          cp -r _pico/ LAUNCHER.nds LAUNCHER_dark.nds icon.bmp icon_dark.bmp DS_Y_Launcher/
+          cd DS_Y_Launcher && zip -r ../DS_Y_Launcher.zip *
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            Pico_Launcher.zip
+            DS_Y_Launcher.zip
