@@ -84,7 +84,7 @@
 Detailed guides:
 - [Usage & Settings](docs/Usage.md)
 - [Tools & PKMN-Chest Guide](docs/PkmnChest.md)
-- [Custom 3DS HOME Menu Icon (DSpico Hybrid Firmware)](docs/Custom3DSIcon.md)
+- [3DS Cartridge Icon Patcher (1-Click Browser Tool — No Terminal)](https://yujiseto.github.io/ds-y-launcher/#icon-patcher) · ([Guide](docs/Custom3DSIcon.md))
 - [Custom Themes & Background Music](docs/Themes.md)
 - [Custom Icons, Banners & Covers](docs/Customization.md)
 - [File Associations](docs/FileAssociations.md)

@@ -44,6 +44,7 @@ out/
 ehthumbs.db
 Thumbs.db
 *.nds
+*.uf2
 *.elf
 *.a
 .vscode/

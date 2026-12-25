@@ -748,6 +748,261 @@
     .support-badge.coffee { background: var(--coffee); color: #121212; }
     .support-badge.github { background: var(--sponsor); color: #ffffff; }
 
+    /* 3DS Icon Patcher */
+    .patcher-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .patcher-step {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .patcher-step:first-child { padding-top: 0; }
+    .patcher-step:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border-strong);
+      color: var(--ink);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step-body { flex: 1; min-width: 0; }
+    .step-body h3 { font-size: 0.96rem; margin-bottom: 4px; }
+    .step-body p { font-size: 0.84rem; color: var(--ink-muted); }
+
+    .dropzone {
+      margin-top: 10px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-elev-2);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--bg-pill);
+      color: var(--ink);
+    }
+
+    .dropzone.ok {
+      border-style: solid;
+      border-color: rgba(74, 222, 128, 0.55);
+      color: var(--ink);
+    }
+
+    .dropzone.warn {
+      border-style: solid;
+      border-color: rgba(251, 191, 36, 0.65);
+      color: var(--ink);
+    }
+
+    .patcher-controls {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .seg-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 96px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev-2);
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .seg-btn:hover { color: var(--ink); }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    .field-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev-2);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus { border-color: var(--accent); }
+    .text-input::placeholder { color: var(--ink-subtle); }
+
+    .btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .patcher-status {
+      font-size: 0.8rem;
+      margin-top: 8px;
+      color: var(--ink-muted);
+      min-height: 1.2em;
+    }
+
+    .patcher-status.ok { color: #4ade80; }
+    .patcher-status.err { color: #fbbf24; }
+    [data-theme="light"] .patcher-status.ok { color: #15803d; }
+    [data-theme="light"] .patcher-status.err { color: #b45309; }
+
+    /* Live 3DS HOME Menu Preview */
+    .preview-3ds {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .home-3ds-stage {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background:
+        radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 65%),
+        var(--bg-elev-2);
+      padding: 24px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .home-3ds-bubble {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 18px;
+      min-width: 200px;
+      max-width: 100%;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .home-3ds-line {
+      font-size: 0.9rem;
+      font-weight: 650;
+      line-height: 1.35;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .home-3ds-line.sub {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .home-3ds-cart-slot {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, var(--bg-elev), var(--bg-pill));
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .home-3ds-cart-slot::before {
+      content: "SLOT-1";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+      letter-spacing: 0.06em;
+    }
+
+    #iconPreviewCanvas {
+      width: 84px;
+      height: 84px;
+      border-radius: 7px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-elev-2);
+      border: 1px solid var(--border);
+      color: var(--ink-subtle);
+    }
+
+    .flash-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 36px 0 48px;
@@ -772,9 +1027,10 @@
     .footer-links a:hover { color: var(--ink); }
 
     @media (max-width: 880px) {
-      .hero-grid, .features-grid, .dl-grid, .two-col, .support-grid {
+      .hero-grid, .features-grid, .dl-grid, .two-col, .support-grid, .patcher-grid {
         grid-template-columns: 1fr;
       }
+      .field-stack { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       .hero { padding: 40px 0 56px; }
     }
@@ -797,6 +1053,7 @@
         <a href="#features" data-i18n="nav_features">Features</a>
         <a href="#download" data-i18n="nav_download">Download</a>
         <a href="#setup" data-i18n="nav_setup">SD Setup</a>
+        <a href="#icon-patcher" data-i18n="nav_3ds_icon">3DS Icon</a>
         <a href="#support" data-i18n="nav_support">Support</a>
         <a href="https://github.com/YujiSeto/ds-y-launcher" target="_blank" rel="noopener">GitHub</a>
       </nav>
@@ -1071,6 +1328,107 @@
       </div>
     </section>
 
+    <section id="icon-patcher">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="p3ds_kicker">Modded 3DS / Luma3DS · Zero Terminal</div>
+          <h2 data-i18n="p3ds_title">3DS Cartridge Icon Patcher</h2>
+          <p class="section-desc" data-i18n="p3ds_desc">
+            Replace "Nintendo DS Demonstration" on your 3DS HOME Menu with a minimalist DS Dark/Light icon (or your own image) and custom title—100% locally in your browser, no compiling required.
+          </p>
+        </div>
+
+        <div class="patcher-grid">
+          <div class="card">
+            <div class="patcher-step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <h3 data-i18n="p3ds_s1_t">Download DSpico Hybrid Firmware (.uf2)</h3>
+                <p data-i18n="p3ds_s1_d">
+                  Requires a <strong>modded 3DS (Luma3DS)</strong>, DS, or DS Lite. Unmodded 3DS/DSi consoles must stay on WRFUxxed (whose Nintendo-signed demo icon cannot be changed).
+                </p>
+                <div style="margin-top:10px;">
+                  <a class="btn btn-secondary" style="padding:9px 14px;font-size:0.84rem;" href="https://github.com/coderkei/dspico-hybrid-fw/releases/download/1.4/DSpico_Hybrid_B9S-1.3_GCD.uf2" target="_blank" rel="noopener">
+                    <span>↓</span>
+                    <span>DSpico_Hybrid_B9S-1.3_GCD.uf2</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="patcher-step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <h3 data-i18n="p3ds_s2_t">Drop the .uf2 &amp; Customize Icon / Title</h3>
+                <input type="file" id="uf2FileInput" accept=".uf2" hidden />
+                <div id="uf2Dropzone" class="dropzone" tabindex="0" role="button">
+                  <span id="uf2DropLabel" data-i18n="p3ds_drop">Drop <code>DSpico_Hybrid_B9S-1.3_GCD.uf2</code> here or click to browse</span>
+                </div>
+
+                <div class="patcher-controls">
+                  <div class="seg-row">
+                    <button type="button" class="seg-btn active" data-icon-preset="dark">DS Dark</button>
+                    <button type="button" class="seg-btn" data-icon-preset="light">DS Light</button>
+                    <button type="button" class="seg-btn" id="customImgBtn" data-i18n="p3ds_upload_img">Upload Image</button>
+                    <input type="file" id="customImgInput" accept="image/png,image/jpeg,image/bmp,image/webp" hidden />
+                  </div>
+
+                  <div class="field-stack">
+                    <input id="bannerLine1" class="text-input" type="text" maxlength="36" value="Nintendo DS" placeholder="Nintendo DS" />
+                    <input id="bannerLine2" class="text-input" type="text" maxlength="36" value="DS Y Launcher" placeholder="DS Y Launcher" />
+                  </div>
+                  <input id="bannerLine3" class="text-input" type="text" maxlength="36" value="" placeholder="Line 3 (optional / opcional)" />
+
+                  <button type="button" id="patchDownloadBtn" class="btn btn-primary" style="width:100%;" disabled>
+                    <span>↓</span>
+                    <span data-i18n="p3ds_dl_btn">Download Patched .uf2</span>
+                  </button>
+                  <div id="patcherStatus" class="patcher-status"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="patcher-step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <h3 data-i18n="p3ds_s3_t">Flash to DSpico (No microSD Inserted)</h3>
+                <ul class="flash-steps">
+                  <li data-i18n="p3ds_f1">1. Remove the microSD card from DSpico and connect DSpico to your Mac/PC via USB.</li>
+                  <li data-i18n="p3ds_f2">2. Drag your patched <code>.uf2</code> onto the <code>RPI-RP2</code> drive — it ejects automatically once flashed.</li>
+                  <li data-i18n="p3ds_f3">3. Re-insert the microSD card and turn on your 3DS. <em>(Only if an older cached icon still appears, clear the icon cache once with <a href="https://github.com/Ryuzaki-MrL/Cthulhu/releases" target="_blank" rel="noopener" style="text-decoration:underline;">Cthulhu</a>.)</em></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card preview-3ds">
+            <div style="width:100%;">
+              <span class="tag" data-i18n="p3ds_preview_tag">Live 3DS HOME Menu Preview</span>
+            </div>
+            <div class="home-3ds-stage">
+              <div class="home-3ds-bubble">
+                <div id="prevLine1" class="home-3ds-line">Nintendo DS</div>
+                <div id="prevLine2" class="home-3ds-line sub">DS Y Launcher</div>
+                <div id="prevLine3" class="home-3ds-line sub" style="display:none;"></div>
+              </div>
+              <div class="home-3ds-cart-slot">
+                <canvas id="iconPreviewCanvas" width="32" height="32" aria-label="32x32 Nintendo DS cartridge icon preview"></canvas>
+              </div>
+            </div>
+            <div class="chip-row">
+              <span class="mini-chip">32×32 · 4bpp</span>
+              <span class="mini-chip">RGB555 · 16 colors</span>
+              <span class="mini-chip">CRC16 + DSi HMAC-SHA1</span>
+              <span class="mini-chip" data-i18n="p3ds_local">100% Local in Browser</span>
+            </div>
+            <p style="font-size:0.8rem;color:var(--ink-subtle);" data-i18n="p3ds_privacy">
+              Your firmware never leaves your device. Only the unencrypted DS banner and its checksums are updated; all Blowfish keys, DLDI, and ntrboot stay untouched.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="support">
       <div class="container">
         <div class="section-head">
@@ -1108,13 +1466,14 @@
       <div class="footer-links">
         <a href="https://github.com/YujiSeto/ds-y-launcher" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/YujiSeto/ds-y-launcher/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="https://github.com/YujiSeto/ds-y-launcher/blob/develop/docs/Custom3DSIcon.md" target="_blank" rel="noopener">3DS Icon Guide</a>
+        <a href="#icon-patcher">3DS Icon Patcher</a>
         <a href="https://buymeacoffee.com/yujiseto" target="_blank" rel="noopener">Buy Me a Coffee</a>
         <a href="https://github.com/sponsors/YujiSeto" target="_blank" rel="noopener">Sponsors</a>
       </div>
     </div>
   </footer>
 
+  <script src="uf2-patcher.js"></script>
   <script>
     // Translations (EN / PT)
     const I18N = {
@@ -1122,6 +1481,7 @@
         nav_features: "Features",
         nav_download: "Download",
         nav_setup: "SD Setup",
+        nav_3ds_icon: "3DS Icon",
         nav_support: "Support",
         nav_sponsor: "Support",
         hero_title: "Minimalist DS OS<br/>for your DSpico.",
@@ -1164,12 +1524,29 @@
         k_3ds_bright: "3DS Brightness in DS Mode",
         sup_kicker: "Open Source",
         sup_title: "Support DS Y Launcher",
-        sup_desc: "DS Y Launcher is free and open-source. If it improved your DS, DSi, or New 3DS LL setup, consider buying me a coffee or sponsoring on GitHub."
+        sup_desc: "DS Y Launcher is free and open-source. If it improved your DS, DSi, or New 3DS LL setup, consider buying me a coffee or sponsoring on GitHub.",
+        p3ds_kicker: "Modded 3DS / Luma3DS · Zero Terminal",
+        p3ds_title: "3DS Cartridge Icon Patcher",
+        p3ds_desc: "Replace \"Nintendo DS Demonstration\" on your 3DS HOME Menu with a minimalist DS Dark/Light icon (or your own image) and custom title—100% locally in your browser, no compiling required.",
+        p3ds_s1_t: "Download DSpico Hybrid Firmware (.uf2)",
+        p3ds_s1_d: "Requires a <strong>modded 3DS (Luma3DS)</strong>, DS, or DS Lite. Unmodded 3DS/DSi consoles must stay on WRFUxxed (whose Nintendo-signed demo icon cannot be changed).",
+        p3ds_s2_t: "Drop the .uf2 & Customize Icon / Title",
+        p3ds_drop: "Drop <code>DSpico_Hybrid_B9S-1.3_GCD.uf2</code> here or click to browse",
+        p3ds_upload_img: "Upload Image",
+        p3ds_dl_btn: "Download Patched .uf2",
+        p3ds_s3_t: "Flash to DSpico (No microSD Inserted)",
+        p3ds_f1: "1. Remove the microSD card from DSpico and connect DSpico to your Mac/PC via USB.",
+        p3ds_f2: "2. Drag your patched <code>.uf2</code> onto the <code>RPI-RP2</code> drive — it ejects automatically once flashed.",
+        p3ds_f3: "3. Re-insert the microSD card and turn on your 3DS. <em>(Only if an older cached icon still appears, clear the icon cache once with <a href=\"https://github.com/Ryuzaki-MrL/Cthulhu/releases\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline;\">Cthulhu</a>.)</em>",
+        p3ds_preview_tag: "Live 3DS HOME Menu Preview",
+        p3ds_local: "100% Local in Browser",
+        p3ds_privacy: "Your firmware never leaves your device. Only the unencrypted DS banner and its checksums are updated; all Blowfish keys, DLDI, and ntrboot stay untouched."
       },
       pt: {
         nav_features: "Recursos",
         nav_download: "Download",
         nav_setup: "Guia SD",
+        nav_3ds_icon: "Ícone 3DS",
         nav_support: "Apoiar",
         nav_sponsor: "Apoiar",
         hero_title: "OS minimalista de DS<br/>para o seu DSpico.",
@@ -1212,7 +1589,23 @@
         k_3ds_bright: "Brilho no 3DS em modo DS",
         sup_kicker: "Código Aberto",
         sup_title: "Apoie o DS Y Launcher",
-        sup_desc: "O DS Y Launcher é gratuito e open-source. Se ele deixou seu DS, DSi ou New 3DS LL mais bonito e prático, considere apoiar o projeto."
+        sup_desc: "O DS Y Launcher é gratuito e open-source. Se ele deixou seu DS, DSi ou New 3DS LL mais bonito e prático, considere apoiar o projeto.",
+        p3ds_kicker: "3DS Desbloqueado (Luma3DS) · Sem Terminal",
+        p3ds_title: "Trocar Ícone do Cartucho no 3DS",
+        p3ds_desc: "Substitua \"Nintendo DS Demonstration\" no Menu HOME do 3DS pelo ícone minimalista DS Dark/Light (ou qualquer imagem sua) e título personalizado — 100% no navegador, sem compilar nada.",
+        p3ds_s1_t: "Baixe o Firmware Hybrid do DSpico (.uf2)",
+        p3ds_s1_d: "Requer <strong>3DS desbloqueado (Luma3DS)</strong>, DS ou DS Lite. Consoles 3DS/DSi bloqueados (originais) precisam manter o WRFUxxed (cujo ícone assinado pela Nintendo não pode ser alterado).",
+        p3ds_s2_t: "Arraste o .uf2 e Personalize Ícone / Título",
+        p3ds_drop: "Arraste o <code>DSpico_Hybrid_B9S-1.3_GCD.uf2</code> aqui ou clique para escolher",
+        p3ds_upload_img: "Enviar Imagem",
+        p3ds_dl_btn: "Baixar .uf2 Personalizado",
+        p3ds_s3_t: "Grave no DSpico (Sem o microSD)",
+        p3ds_f1: "1. Tire o cartão microSD do DSpico e conecte o DSpico no Mac/PC pelo cabo USB.",
+        p3ds_f2: "2. Arraste o <code>.uf2</code> gerado para o drive <code>RPI-RP2</code> — ele ejeta sozinho assim que terminar.",
+        p3ds_f3: "3. Coloque o microSD de volta e ligue o 3DS. <em>(Só se o 3DS ainda mostrar um ícone antigo em cache, limpe o cache uma vez com o <a href=\"https://github.com/Ryuzaki-MrL/Cthulhu/releases\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline;\">Cthulhu</a>.)</em>",
+        p3ds_preview_tag: "Preview ao Vivo · Menu HOME 3DS",
+        p3ds_local: "100% Local no Navegador",
+        p3ds_privacy: "Seu arquivo nunca sai do seu computador. Apenas o banner sem criptografia e os checksums são atualizados; chaves Blowfish, DLDI e ntrboot permanecem intactos."
       }
     };
 
@@ -1222,6 +1615,7 @@
       const dict = I18N[lang];
       document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
       document.querySelectorAll("[data-i18n]").forEach((el) => {
+        if (el.getAttribute("data-loaded") === "1") return;
         const key = el.getAttribute("data-i18n");
         if (dict[key]) el.innerHTML = dict[key];
       });
@@ -1425,6 +1819,216 @@
     applyLang();
     applyTheme();
     renderDS();
+
+    // 3DS Cartridge Icon Patcher (100% client-side)
+    (function initUf2PatcherUI() {
+      const P = window.DSpicoUF2Patcher;
+      if (!P) return;
+
+      const patchState = {
+        uf2Bytes: null,
+        uf2FileName: "",
+        preset: "dark",
+        icon: P.getPresetIcon("dark"),
+      };
+
+      const dropzone = document.getElementById("uf2Dropzone");
+      const dropLabel = document.getElementById("uf2DropLabel");
+      const uf2Input = document.getElementById("uf2FileInput");
+      const customImgBtn = document.getElementById("customImgBtn");
+      const customImgInput = document.getElementById("customImgInput");
+      const line1El = document.getElementById("bannerLine1");
+      const line2El = document.getElementById("bannerLine2");
+      const line3El = document.getElementById("bannerLine3");
+      const prev1 = document.getElementById("prevLine1");
+      const prev2 = document.getElementById("prevLine2");
+      const prev3 = document.getElementById("prevLine3");
+      const dlBtn = document.getElementById("patchDownloadBtn");
+      const statusEl = document.getElementById("patcherStatus");
+      const canvas = document.getElementById("iconPreviewCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function renderIconPreview() {
+        const rgba = P.ndsIconToRgba(patchState.icon.tiles, patchState.icon.palette);
+        const imgData = new ImageData(rgba, 32, 32);
+        ctx.clearRect(0, 0, 32, 32);
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function getBannerTitle() {
+        const lines = [line1El.value.trim(), line2El.value.trim(), line3El.value.trim()].filter(Boolean);
+        return lines.length ? lines.join("\n") : "Nintendo DS";
+      }
+
+      function renderTitlePreview() {
+        const l1 = line1El.value.trim();
+        const l2 = line2El.value.trim();
+        const l3 = line3El.value.trim();
+        prev1.textContent = l1 || "Nintendo DS";
+        prev2.textContent = l2;
+        prev2.style.display = l2 ? "block" : "none";
+        prev3.textContent = l3;
+        prev3.style.display = l3 ? "block" : "none";
+      }
+
+      function setStatus(msg, cls) {
+        statusEl.textContent = msg;
+        statusEl.className = "patcher-status" + (cls ? " " + cls : "");
+      }
+
+      async function handleUf2File(file) {
+        if (!file) return;
+        try {
+          const buf = new Uint8Array(await file.arrayBuffer());
+          const info = P.inspectUf2(buf);
+          if (!info.ok) {
+            patchState.uf2Bytes = null;
+            dlBtn.disabled = true;
+            dropzone.className = "dropzone warn";
+            if (info.reason === "WRFUXXED_DETECTED") {
+              dropLabel.innerHTML =
+                lang === "pt"
+                  ? "⚠ <strong>WRFUxxed detectado</strong> (para consoles bloqueados). Baixe o <code>DSpico_Hybrid_B9S-1.3_GCD.uf2</code> no Passo 1."
+                  : "⚠ <strong>WRFUxxed detected</strong> (for stock consoles). Download <code>DSpico_Hybrid_B9S-1.3_GCD.uf2</code> in Step 1.";
+            } else {
+              dropLabel.textContent =
+                lang === "pt"
+                  ? "⚠ Arquivo não reconhecido como firmware Hybrid do DSpico."
+                  : "⚠ File not recognized as a valid DSpico Hybrid UF2 firmware.";
+            }
+            setStatus("", "");
+            return;
+          }
+          patchState.uf2Bytes = buf;
+          patchState.uf2FileName = file.name;
+          dlBtn.disabled = false;
+          dropzone.className = "dropzone ok";
+          dropLabel.setAttribute("data-loaded", "1");
+          const curSingle = (info.currentTitle || "DSpico").replace(/\n+/g, " / ");
+          dropLabel.innerHTML =
+            lang === "pt"
+              ? `✓ <strong>${file.name}</strong> pronto (<code>${info.code}</code> · atual: ${curSingle})`
+              : `✓ <strong>${file.name}</strong> ready (<code>${info.code}</code> · current: ${curSingle})`;
+          setStatus(
+            lang === "pt"
+              ? "Escolha o ícone e o título abaixo e clique em Baixar .uf2 Personalizado."
+              : "Pick your icon and title below, then click Download Patched .uf2.",
+            "ok"
+          );
+        } catch (err) {
+          patchState.uf2Bytes = null;
+          dlBtn.disabled = true;
+          dropzone.className = "dropzone warn";
+          dropLabel.textContent =
+            lang === "pt"
+              ? "⚠ Arquivo .uf2 inválido ou corrompido."
+              : "⚠ Invalid or corrupted .uf2 file.";
+          setStatus("", "err");
+        }
+      }
+
+      dropzone.addEventListener("click", () => uf2Input.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          uf2Input.click();
+        }
+      });
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleUf2File(e.dataTransfer.files[0]);
+      });
+      uf2Input.addEventListener("change", () => {
+        if (uf2Input.files && uf2Input.files[0]) handleUf2File(uf2Input.files[0]);
+      });
+
+      document.querySelectorAll("[data-icon-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const preset = btn.getAttribute("data-icon-preset");
+          patchState.preset = preset;
+          patchState.icon = P.getPresetIcon(preset);
+          document.querySelectorAll("[data-icon-preset], #customImgBtn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderIconPreview();
+        });
+      });
+
+      customImgBtn.addEventListener("click", () => customImgInput.click());
+      customImgInput.addEventListener("change", () => {
+        const file = customImgInput.files && customImgInput.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const off = document.createElement("canvas");
+          off.width = 32;
+          off.height = 32;
+          const octx = off.getContext("2d");
+          octx.imageSmoothingEnabled = img.width > 32 || img.height > 32;
+          octx.imageSmoothingQuality = "high";
+          // Fit centered square crop so aspect ratios stay clean
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          octx.drawImage(img, sx, sy, side, side, 0, 0, 32, 32);
+          const rgba = octx.getImageData(0, 0, 32, 32).data;
+          patchState.icon = P.rgbaToNdsIcon(rgba);
+          patchState.preset = "custom";
+          document.querySelectorAll("[data-icon-preset], #customImgBtn").forEach((b) => b.classList.remove("active"));
+          customImgBtn.classList.add("active");
+          renderIconPreview();
+          URL.revokeObjectURL(url);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          setStatus(lang === "pt" ? "Não foi possível ler essa imagem." : "Could not load that image.", "err");
+        };
+        img.src = url;
+      });
+
+      [line1El, line2El, line3El].forEach((el) => el.addEventListener("input", renderTitlePreview));
+
+      dlBtn.addEventListener("click", () => {
+        if (!patchState.uf2Bytes) return;
+        try {
+          const title = getBannerTitle();
+          const res = P.patchUf2Banner(patchState.uf2Bytes, {
+            tiles: patchState.icon.tiles,
+            palette: patchState.icon.palette,
+            title,
+          });
+          const suffix = patchState.preset === "dark" ? "Dark" : patchState.preset === "light" ? "Light" : "Custom";
+          const outName = `DSpico_Hybrid_DS_Y_Launcher_${suffix}.uf2`;
+          const blob = new Blob([res.uf2], { type: "application/octet-stream" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = outName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          const crcHex = "0x" + res.bannerCrc.toString(16).toUpperCase().padStart(4, "0");
+          setStatus(
+            lang === "pt"
+              ? `✓ ${outName} gerado (${res.patchedBlocks} blocos atualizados · CRC ${crcHex}). Arraste no drive RPI-RP2!`
+              : `✓ Generated ${outName} (${res.patchedBlocks} blocks patched · CRC ${crcHex}). Drag onto RPI-RP2!`,
+            "ok"
+          );
+        } catch (err) {
+          setStatus((lang === "pt" ? "Erro ao aplicar patch: " : "Patch failed: ") + err.message, "err");
+        }
+      });
+
+      renderIconPreview();
+      renderTitlePreview();
+    })();
   </script>
 </body>
 </html>
