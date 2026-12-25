@@ -14,7 +14,6 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
-#include "sharedMemory.h"
 #include "sfx/UiSfx.h"
 #include "DisplaySettingsBottomSheetView.h"
 
@@ -58,7 +57,6 @@ static constexpr const char16_t* sItemNames[DisplaySettingsBottomSheetView::ITEM
     u"Boot Splash",
     u"UI Sound FX",
     u"Top Status Bar",
-    u"Brightness",
     u"Startup Folder"
 };
 
@@ -89,13 +87,6 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
         _valueLabels[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
         AddChildTail(_nameLabels[i].GetPointer());
         AddChildTail(_valueLabels[i].GetPointer());
-    }
-
-    u16 status = SHARED_BACKLIGHT_STATUS;
-    if (status & SHARED_BACKLIGHT_VALID)
-    {
-        _cachedBrightnessLevel = status & SHARED_BACKLIGHT_LEVEL_MASK;
-        _cachedBrightnessMax = (status & SHARED_BACKLIGHT_MAX_MASK) >> SHARED_BACKLIGHT_MAX_SHIFT;
     }
 
     RefreshVisibleRows();
@@ -186,19 +177,6 @@ void DisplaySettingsBottomSheetView::RefreshRow(int visibleIdx, int itemIdx)
             _valueLabels[visibleIdx]->SetText(_viewModel->GetShowStatusBar() ? u"ON" : u"OFF");
             break;
         }
-        case ItemBrightness:
-        {
-            if (_cachedBrightnessLevel >= 0)
-            {
-                mini_snprintf(buf, sizeof(buf), "< %d / %d >", _cachedBrightnessLevel + 1, _cachedBrightnessMax + 1);
-                _valueLabels[visibleIdx]->SetText(buf);
-            }
-            else
-            {
-                _valueLabels[visibleIdx]->SetText(u"System");
-            }
-            break;
-        }
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
@@ -241,9 +219,6 @@ void DisplaySettingsBottomSheetView::UpdateHintForSelectedItem()
             break;
         case ItemStatusBar:
             _hintLabel->SetText(u"Show user, clock & battery on top screen");
-            break;
-        case ItemBrightness:
-            _hintLabel->SetText(u"L/R or Left/Right (3DS: HOME+START+Up/Dn)");
             break;
         case ItemStartupFolder:
         {
@@ -291,29 +266,6 @@ void DisplaySettingsBottomSheetView::EnsureSelectionVisible()
         _scrollOffset = _selectedIndex - VISIBLE_ROWS + 1;
 }
 
-void DisplaySettingsBottomSheetView::AdjustBrightness(int delta)
-{
-    u16 status = SHARED_BACKLIGHT_STATUS;
-    if (!(status & SHARED_BACKLIGHT_VALID))
-        return;
-
-    int level = (_cachedBrightnessLevel >= 0) ? _cachedBrightnessLevel : (status & SHARED_BACKLIGHT_LEVEL_MASK);
-    int maxLevel = (status & SHARED_BACKLIGHT_MAX_MASK) >> SHARED_BACKLIGHT_MAX_SHIFT;
-
-    if (delta < 0 && level > 0)
-        level--;
-    else if (delta > 0 && level < maxLevel)
-        level++;
-    else if (delta == 0)
-        level = (level + 1) % (maxLevel + 1);
-
-    _cachedBrightnessLevel = level;
-    _cachedBrightnessMax = maxLevel;
-    SHARED_BACKLIGHT_REQ = SHARED_BACKLIGHT_REQ_FLAG | (u16)level;
-    UiSfx::Play(UiSfx::Sound::Move);
-    _dirty = true;
-}
-
 void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
 {
     switch (itemIdx)
@@ -356,9 +308,6 @@ void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
         case ItemStatusBar:
             _viewModel->ToggleShowStatusBar();
             _dirty = true;
-            break;
-        case ItemBrightness:
-            AdjustBrightness(delta);
             break;
         case ItemStartupFolder:
         {
@@ -406,16 +355,6 @@ void DisplaySettingsBottomSheetView::ActivateItem(int itemIdx, int tapX)
             _viewModel->ToggleShowStatusBar();
             _dirty = true;
             break;
-        case ItemBrightness:
-        {
-            if (tapX >= VALUE_LABEL_X && tapX < VALUE_LABEL_X + 52)
-                AdjustBrightness(-1);
-            else if (tapX >= VALUE_LABEL_X + 52)
-                AdjustBrightness(1);
-            else
-                AdjustBrightness(0);
-            break;
-        }
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
@@ -543,19 +482,6 @@ bool DisplaySettingsBottomSheetView::HandleInput(
             _dirty = true;
             return true;
         }
-    }
-    else if (inputProvider.Triggered(InputKey::L) || inputProvider.Triggered(InputKey::R))
-    {
-        AdjustBrightness(inputProvider.Triggered(InputKey::L) ? -1 : 1);
-        if (_cachedBrightnessLevel >= 0)
-        {
-            RefreshVisibleRows();
-            char buf[56];
-            mini_snprintf(buf, sizeof(buf), "Brightness: %d / %d  (3DS: HOME+START+Up/Dn)",
-                _cachedBrightnessLevel + 1, _cachedBrightnessMax + 1);
-            _hintLabel->SetText(buf);
-        }
-        return true;
     }
     return false;
 }

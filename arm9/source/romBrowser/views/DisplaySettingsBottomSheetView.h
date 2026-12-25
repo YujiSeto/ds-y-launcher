@@ -14,7 +14,7 @@ class DisplaySettingsBottomSheetView : public BottomSheetView
 
 public:
     static constexpr int VISIBLE_ROWS = 5;
-    static constexpr int ITEM_COUNT = 8;
+    static constexpr int ITEM_COUNT = 7;
 
     void InitVram(const VramContext& vramContext) override;
     void Update() override;
@@ -46,7 +46,6 @@ private:
         ItemBootSplash,
         ItemUiSfx,
         ItemStatusBar,
-        ItemBrightness,
         ItemStartupFolder
     };
 
@@ -64,8 +63,6 @@ private:
     int _selectedIndex = 0;
     int _scrollOffset = 0;
     bool _dirty = true;
-    int _cachedBrightnessLevel = -1;
-    int _cachedBrightnessMax = 4;
 
     bool _touchDown = false;
     bool _touchDragging = false;
@@ -81,7 +78,6 @@ private:
     void UpdateHintForSelectedItem();
     void AdjustItem(int itemIdx, int delta);
     void ActivateItem(int itemIdx, int tapX = -1);
-    void AdjustBrightness(int delta);
     void EnsureSelectionVisible();
     bool IsItemValueAccent(int itemIdx) const;
 };

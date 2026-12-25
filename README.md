@@ -9,10 +9,10 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 ## What's New in DS Y Launcher (Turbo-Charged Over Pico Launcher)
 
 ### Native Nintendo DSi / DS OS Experience
-- **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), hardware mode badge (`DSi` or `DS`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
+- **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
 - **Favorites & Recent Games Hubs:** Pin up to 32 favorite games across any subfolder (`/_pico/favorites.json`) and automatically track your last 16 played titles in most-recently-used order (`/_pico/recents.json`), accessible right from the App Bar (`♥` and `🕒` buttons) with full cover art, animated DSi icons, and cheat support.
 - **Hardware UI Sound Effects (SFX):** Subtle Nintendo DSi-inspired cursor clicks, confirm chimes, back swooshes, and launch arpeggios synthesized on ARM9 and played over dedicated ARM7 PCM hardware channel 2 without interfering with `.bcstm` background music.
-- **Redesigned List-Style Settings Menu (`START` or Gear):** Clean, labeled scrollable Settings sheet (8 focused options, no mystery icons!) to switch **Layout**, **Sorting**, **Theme**, **Boot Splash**, **UI Sound FX**, **Top Status Bar**, **Hardware Brightness** (`L`/`R` or `◄`/`►`), and **Startup Folder**—with direct touch support and live hints.
+- **Redesigned List-Style Settings Menu (`START` or Gear):** Clean, labeled scrollable Settings sheet (7 focused options, no mystery icons!) to switch **Layout**, **Sorting**, **Theme**, **Boot Splash**, **UI Sound FX**, **Top Status Bar**, and **Startup Folder**—with direct touch support and live hints.
 - **Dynamic Tools Hub (`/_pico/tools/`):** Tap the **Tools** (wrench) button on the App Bar to view and launch any `.nds` homebrew utility placed in `/_pico/tools/` (e.g., `pkmn-chest.nds`, `TwilightBoxart-DS-DSi.nds` for Wi-Fi cover downloading, `GodMode9i.nds`, etc.) with real icons and banners—without overwriting `lastUsedFilePath` or polluting Recent Games.
 - **Smart Auto-Open ROMs Folder & Clean Browser:** Automatically opens your configured `defaultFolder`, common ROM folders (`/roms/nds`, `/roms`, `/nds`, `/ds`, `/games`, `/jogos`), or auto-scans root for your `.nds` folder on boot, while hiding internal system folders (`_pico`, `_nds`, `System Volume Information`, `$RECYCLE.BIN`).
 
@@ -80,7 +80,7 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 | **B / Back Icon** | Go to parent folder, exit Favorites/Recents, or close panel |
 | **L / R** | Fast scroll in large folders |
 | **Y / Long Press (Touch)** | Open Game Panel in the browser (Cheats & Favorite toggle `R`) |
-| **START / App Bar Gear** | Open **Settings** (Layout, Sorting, Theme, System, Brightness, Startup Folder) |
+| **START / App Bar Gear** | Open **Settings** (Layout, Sorting, Theme, System, Startup Folder) |
 | **App Bar `♥` / `🕒`** | Toggle **Favorites** or **Recent Games** view |
 | **App Bar Wrench** | Open **Tools** hub (lists all `.nds` utilities installed in `/_pico/tools/`) |
 

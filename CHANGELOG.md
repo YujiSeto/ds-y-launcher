@@ -1,5 +1,11 @@
 # Changelog
 
+## [v2.0.5] - Cleaner Settings & Top Status Bar Polish
+
+### Changed
+- **Removed Software Brightness Option & `L`/`R` Shortcuts:** Removed the `Brightness` row and `L`/`R` brightness shortcuts from Settings (along with unused ARM7 backlight polling), leaving 7 clean, reliable settings (`Layout`, `Sorting`, `Theme`, `Boot Splash`, `UI Sound FX`, `Top Status Bar`, `Startup Folder`).
+- **Cleaner Top Status Bar:** Removed the technical `| DSi` / `| DS` mode suffix next to the console nickname so the top bar displays only your username, clock, and battery cleanly.
+
 ## [v2.0.4] - Games Folder Lock & Clean SD Root Filtering
 
 ### Fixed

@@ -2,7 +2,6 @@
 #include <nds/system.h>
 #include <nds/arm9/cache.h>
 #include <libtwl/dma/dmaNitro.h>
-#include "core/Environment.h"
 #include "core/mini-printf.h"
 #include "rtcIpc.h"
 #include "sharedMemory.h"
@@ -74,10 +73,6 @@ void DsiStatusBarView::InitDefaultUserTitle()
         while (*fallback && pos < 20)
             _defaultUserTitle[pos++] = *fallback++;
     }
-
-    const char16_t* suffix = Environment::IsDsiMode() ? u"  |  DSi" : u"  |  DS";
-    while (*suffix && pos < 27)
-        _defaultUserTitle[pos++] = *suffix++;
     _defaultUserTitle[pos] = 0;
 }
 

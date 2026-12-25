@@ -24,13 +24,13 @@ Touch input is supported throughout the interface.
 ## DSi Top Status Bar
 
 When enabled (on by default), the top screen displays a classic Nintendo DSi-inspired status bar showing:
-- Your DS/DSi/3DS profile username and hardware mode (`DSi` or `DS`), or the active hub name (`Favorites` / `Recent Games`)
+- Your DS/DSi/3DS profile username, or the active hub name (`Favorites` / `Recent Games` / `Tools`)
 - Live RTC date and 24-hour clock
 - Real-time hardware battery level (1–4 bars or charging indicator)
 
 ## Settings Menu
 
-Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page counter) to scroll through all 8 labeled options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
+Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page counter) to scroll through all 7 labeled options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
 
 - **Layout:** Cycle between Horizontal Icon Grid, Vertical Icon Grid, Banner List, and Cover Flow.
 - **Sorting:** Switch between Name (`A - Z`) and Name (`Z - A`).
@@ -38,7 +38,6 @@ Open **Settings** by pressing **`START`** or tapping the gear icon on the App Ba
 - **Boot Splash:** Toggle the minimalist Nintendo DS startup splash on or off.
 - **UI Sound FX:** Toggle synthesized Nintendo DSi-style UI clicks and chimes on or off.
 - **Top Status Bar:** Toggle the top-screen username, clock, and battery status bar on or off.
-- **Brightness:** Adjust hardware backlight brightness via DSi MCU (`0x41`, 5 levels) / DS PMIC (4 levels) using `Left`/`Right`, `L`/`R`, or tap. *(On Nintendo 3DS / New 3DS LL, the guaranteed native shortcut is **HOME** → hold **START** + **D-Pad Up / Down**.)*
 - **Startup Folder:** Pin the currently browsed folder as your default boot folder (press `X` or tap again to reset to `Auto`).
 
 > [!NOTE]
