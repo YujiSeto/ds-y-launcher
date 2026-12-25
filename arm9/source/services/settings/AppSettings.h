@@ -12,6 +12,7 @@ public:
     String<char, 256> lastUsedFilePath = "";
     String<char, 256> defaultFolder = "";
     String<char, 256> pkmnChestPath = "/_pico/tools/pkmn-chest.nds";
+    String<char, 256> coverDownloaderPath = "/_pico/tools/TwilightBoxart.nds";
     bool showSplash = true;
     bool uiSfxEnabled = true;
     bool showStatusBar = true;

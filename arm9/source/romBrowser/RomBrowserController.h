@@ -27,6 +27,7 @@ public:
     RomBrowserBrowseMode GetBrowseMode() const override { return _browseMode; }
     void LaunchFile(const FileInfo& fileInfo) override;
     void LaunchPkmnChest() override;
+    void LaunchCoverDownloader() override;
     void HidePkmnChestNotFound() override;
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
@@ -34,10 +35,34 @@ public:
     void HideDisplaySettings() override;
     void GotoSettingsScreen() override;
 
+    RomBrowserToolType GetActiveMissingTool() const override { return _pendingToolType; }
+
     const char* GetConfiguredPkmnChestPath() const override
     {
         return _appSettingsService->GetAppSettings().pkmnChestPath.GetString();
     }
+
+    const char* GetConfiguredCoverDownloaderPath() const override
+    {
+        return _appSettingsService->GetAppSettings().coverDownloaderPath.GetString();
+    }
+
+    const char* GetActiveThemeName() const override
+    {
+        return _appSettingsService->GetAppSettings().theme.GetString();
+    }
+
+    const char* GetCurrentFolderPath() const override
+    {
+        return _lastFolderPath;
+    }
+
+    const char* GetDefaultFolder() const override
+    {
+        return _appSettingsService->GetAppSettings().defaultFolder.GetString();
+    }
+
+    void SetDefaultFolder(const char* path) override;
 
     bool IsTriggerFileFavorite() const override { return _triggerIsFavorite; }
     void ToggleTriggerFileFavorite() override;
@@ -96,6 +121,7 @@ private:
     bool _refreshFavoritesOnBrowser = false;
     QueueTask<void> _navigateTask;
     QueueTask<void> _pkmnChestLookupTask;
+    RomBrowserToolType _pendingToolType = RomBrowserToolType::PkmnChest;
     char _resolvedPkmnChestPath[256] = { 0 };
     bool _pkmnChestFound = false;
     bool _saveSettingsPending = false;

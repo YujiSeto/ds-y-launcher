@@ -41,6 +41,11 @@ public:
         _romBrowserController->NavigateUp();
     }
 
+    void ShowDisplaySettings()
+    {
+        _romBrowserController->ShowDisplaySettings();
+    }
+
 private:
     IRomBrowserController* _romBrowserController;
     RomBrowserAppBarViewModel _romBrowserAppBarViewModel;

@@ -25,16 +25,32 @@ PkmnChestNotFoundBottomSheetView::PkmnChestNotFoundBottomSheetView(
     , _path2Label(Label2DView::CreateShared(216, 16, 64, fontRepository->GetFont(FontType::Regular10)))
     , _hintLabel(Label2DView::CreateShared(216, 16, 48, fontRepository->GetFont(FontType::Medium7_5)))
 {
-    _titleLabel->SetText(u"PKMN-Chest Not Found");
-    _line1Label->SetText(u"Copy pkmn-chest.nds to your SD card:");
-    const char* configuredPath = _romBrowserController->GetConfiguredPkmnChestPath();
-    _path1Label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-    _path1Label->SetText(
-        (configuredPath != nullptr && configuredPath[0] != '\0')
-            ? configuredPath
-            : "/_pico/tools/pkmn-chest.nds");
-    _path2Label->SetText(u"or /_nds/pkmn-chest/pkmn-chest.nds");
-    _hintLabel->SetText(u"Press A or B to close");
+    if (_romBrowserController->GetActiveMissingTool() == RomBrowserToolType::CoverDownloader)
+    {
+        _titleLabel->SetText(u"Cover Downloader Missing");
+        _line1Label->SetText(u"Copy TwilightBoxart-DS-DSi.nds to:");
+        const char* configuredPath = _romBrowserController->GetConfiguredCoverDownloaderPath();
+        _path1Label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+        _path1Label->SetText(
+            (configuredPath != nullptr && configuredPath[0] != '\0')
+                ? configuredPath
+                : "/_pico/tools/TwilightBoxart.nds");
+        _path2Label->SetText(u"GitHub: KirovAir/TwilightBoxart");
+        _hintLabel->SetText(u"Press A, B, or tap to close");
+    }
+    else
+    {
+        _titleLabel->SetText(u"PKMN-Chest Not Found");
+        _line1Label->SetText(u"Copy latest git build pkmn-chest.nds:");
+        const char* configuredPath = _romBrowserController->GetConfiguredPkmnChestPath();
+        _path1Label->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
+        _path1Label->SetText(
+            (configuredPath != nullptr && configuredPath[0] != '\0')
+                ? configuredPath
+                : "/_pico/tools/pkmn-chest.nds");
+        _path2Label->SetText(u"or /_nds/pkmn-chest/pkmn-chest.nds");
+        _hintLabel->SetText(u"Press A, B, or tap to close");
+    }
 
     AddChildTail(_titleLabel.GetPointer());
     AddChildTail(_line1Label.GetPointer());

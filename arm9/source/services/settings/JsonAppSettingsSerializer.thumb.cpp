@@ -16,6 +16,7 @@
 #define KEY_LAST_USED_FILE_PATH      "lastUsedFilePath"
 #define KEY_DEFAULT_FOLDER           "defaultFolder"
 #define KEY_PKMN_CHEST_PATH          "pkmnChestPath"
+#define KEY_COVER_DOWNLOADER_PATH    "coverDownloaderPath"
 #define KEY_SHOW_SPLASH              "showSplash"
 #define KEY_UI_SFX_ENABLED           "uiSfxEnabled"
 #define KEY_SHOW_STATUS_BAR          "showStatusBar"
@@ -136,6 +137,7 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
     json[KEY_LAST_USED_FILE_PATH] = appSettings->lastUsedFilePath.GetString();
     json[KEY_DEFAULT_FOLDER] = appSettings->defaultFolder.GetString();
     json[KEY_PKMN_CHEST_PATH] = appSettings->pkmnChestPath.GetString();
+    json[KEY_COVER_DOWNLOADER_PATH] = appSettings->coverDownloaderPath.GetString();
     json[KEY_SHOW_SPLASH] = appSettings->showSplash;
     json[KEY_UI_SFX_ENABLED] = appSettings->uiSfxEnabled;
     json[KEY_SHOW_STATUS_BAR] = appSettings->showStatusBar;
@@ -179,6 +181,7 @@ static void readJson(AppSettings* appSettings, const JsonDocument& json)
     appSettings->lastUsedFilePath = json[KEY_LAST_USED_FILE_PATH] | appSettings->lastUsedFilePath.GetString();
     appSettings->defaultFolder = json[KEY_DEFAULT_FOLDER] | appSettings->defaultFolder.GetString();
     appSettings->pkmnChestPath = json[KEY_PKMN_CHEST_PATH] | appSettings->pkmnChestPath.GetString();
+    appSettings->coverDownloaderPath = json[KEY_COVER_DOWNLOADER_PATH] | appSettings->coverDownloaderPath.GetString();
     appSettings->showSplash = json[KEY_SHOW_SPLASH] | appSettings->showSplash;
     appSettings->uiSfxEnabled = json[KEY_UI_SFX_ENABLED] | appSettings->uiSfxEnabled;
     appSettings->showStatusBar = json[KEY_SHOW_STATUS_BAR] | appSettings->showStatusBar;

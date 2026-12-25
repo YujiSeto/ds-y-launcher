@@ -2,7 +2,7 @@
 #include "../IRomBrowserController.h"
 #include "services/settings/RomBrowserDisplaySettings.h"
 
-/// @brief View model for the display settings screen.
+/// @brief View model for the settings bottom sheet.
 class DisplaySettingsViewModel
 {
 public:
@@ -48,6 +48,8 @@ public:
         _romBrowserController->GotoSettingsScreen();
     }
 
+    const char* GetThemeName() const { return _romBrowserController->GetActiveThemeName(); }
+
     bool GetShowSplash() const { return _romBrowserController->GetShowSplash(); }
     void ToggleShowSplash() { _romBrowserController->SetShowSplash(!GetShowSplash()); }
 
@@ -56,6 +58,30 @@ public:
 
     bool GetShowStatusBar() const { return _romBrowserController->GetShowStatusBar(); }
     void ToggleShowStatusBar() { _romBrowserController->SetShowStatusBar(!GetShowStatusBar()); }
+
+    const char* GetCurrentFolderPath() const { return _romBrowserController->GetCurrentFolderPath(); }
+    const char* GetDefaultFolder() const { return _romBrowserController->GetDefaultFolder(); }
+
+    void SetCurrentFolderAsDefault()
+    {
+        const char* current = _romBrowserController->GetCurrentFolderPath();
+        _romBrowserController->SetDefaultFolder(current);
+    }
+
+    void ClearDefaultFolder()
+    {
+        _romBrowserController->SetDefaultFolder("");
+    }
+
+    void LaunchCoverDownloader()
+    {
+        _romBrowserController->LaunchCoverDownloader();
+    }
+
+    void LaunchPkmnChest()
+    {
+        _romBrowserController->LaunchPkmnChest();
+    }
 
 private:
     IRomBrowserController* _romBrowserController;

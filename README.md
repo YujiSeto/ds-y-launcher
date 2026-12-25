@@ -12,8 +12,9 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 - **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), hardware mode badge (`DSi` or `DS`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
 - **Favorites & Recent Games Hubs:** Pin up to 32 favorite games across any subfolder (`/_pico/favorites.json`) and automatically track your last 16 played titles in most-recently-used order (`/_pico/recents.json`), accessible right from the App Bar (`♥` and `🕒` buttons) with full cover art, animated DSi icons, and cheat support.
 - **Hardware UI Sound Effects (SFX):** Subtle Nintendo DSi-inspired cursor clicks, confirm chimes, back swooshes, and launch arpeggios synthesized on ARM9 and played over dedicated ARM7 PCM hardware channel 2 without interfering with `.bcstm` background music.
-- **On-Screen System Settings & Hardware Brightness:** Toggle **Boot Splash Screen**, **UI Sound Effects**, and **DSi Top Status Bar**, or press **`L` / `R`** to adjust real hardware screen backlight brightness (DSi MCU / DS PMIC) directly inside the Settings sheet—no need to pull your microSD card to edit JSON files.
-- **Auto-Open ROMs Folder & Clean Browser:** Automatically opens your configured `defaultFolder` (or `/roms`, `/games`, `/nds` if present) on first boot and hides internal system folders (`_pico`, `_nds`, `System Volume Information`, `$RECYCLE.BIN`).
+- **Redesigned List-Style Settings Menu (`START` or Gear):** Clean, labeled scrollable Settings sheet (no mystery icons!) to switch **Layout**, **Sorting**, **Theme**, **Boot Splash**, **UI Sound FX**, **Top Status Bar**, **Hardware Brightness** (`L`/`R` or `◄`/`►`), **Startup Folder**, **Download Covers (Wi-Fi)**, and **PKMN-Chest**—with direct touch support and live hints.
+- **On-Console Wi-Fi Cover Downloader (`TwilightBoxart`):** Launch [TwilightBoxart-DS-DSi.nds](https://github.com/KirovAir/TwilightBoxart/releases/latest) right from **Settings → Download Covers (Wi-Fi)** to download all your game covers over WPA2 Wi-Fi directly into `/_pico/covers/user/` in DS Y Launcher's native 128×96 8-bit BMP format.
+- **Smart Auto-Open ROMs Folder & Clean Browser:** Automatically opens your configured `defaultFolder`, common ROM folders (`/roms/nds`, `/roms`, `/nds`, `/ds`, `/games`, `/jogos`), or auto-scans root for your `.nds` folder on boot, while hiding internal system folders (`_pico`, `_nds`, `System Volume Information`, `$RECYCLE.BIN`).
 
 ### Minimalist Nintendo DS Look & Dynamic Dark Mode
 - **Dynamic Dark Mode Themes Included:** Ships with **Material Dark** (`material_dark`) and a minimalist monochrome **DS Dark** (`ds_dark`) theme in `/_pico/themes/`, alongside light **Material Design 3** and **Raspberry**.
@@ -42,8 +43,9 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 2. Copy `LAUNCHER.nds` (or `LAUNCHER_dark.nds` if you prefer the dark icon embedded in the ROM) to the root of your SD card and rename it to **`_picoboot.nds`** (for DSpico).
 3. Copy the `_pico/` folder to the root of your SD card.
 4. Make sure the [Pico Loader](https://github.com/LNH-team/pico-loader) binaries (`aplist.bin`, `savelist.bin`, `picoLoader7.bin`, and `picoLoader9.bin`) are also placed inside `/_pico/`.
-5. *(Optional)* Download `pkmn-chest.nds` from [Universal-Team/pkmn-chest](https://github.com/Universal-Team/pkmn-chest/releases) and place it at `/_pico/tools/pkmn-chest.nds`.
-6. *(Optional — Modded 3DS / New 3DS LL)* Follow [docs/Custom3DSIcon.md](docs/Custom3DSIcon.md) to replace the default *"Nintendo DS Demonstration"* cartridge banner on your 3DS HOME Menu with the minimalist Nintendo DS icon (`icon.bmp` or `icon_dark.bmp`).
+5. *(Optional)* Download the latest **`git` Continuous Build** of `pkmn-chest.nds` from [Universal-Team/pkmn-chest (`git` tag)](https://github.com/Universal-Team/pkmn-chest/releases/tag/git) *(required on DSi / 3DS — see [PkmnChest.md](docs/PkmnChest.md))* and place it at `/_pico/tools/pkmn-chest.nds`.
+6. *(Optional)* Download `TwilightBoxart-DS-DSi.nds` from [KirovAir/TwilightBoxart Releases](https://github.com/KirovAir/TwilightBoxart/releases/latest) and place it at `/_pico/tools/TwilightBoxart.nds` to download all game covers directly over Wi-Fi from **Settings → Download Covers**.
+7. *(Optional — Modded 3DS / New 3DS LL)* Follow [docs/Custom3DSIcon.md](docs/Custom3DSIcon.md) to replace the default *"Nintendo DS Demonstration"* cartridge banner on your 3DS HOME Menu with the minimalist Nintendo DS icon (`icon.bmp` or `icon_dark.bmp`).
 
 ```text
 .
@@ -54,7 +56,8 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 │   │   ├── ds_dark/
 │   │   └── raspberry/
 │   ├── tools/
-│   │   └── pkmn-chest.nds      (optional)
+│   │   ├── pkmn-chest.nds      (optional — use latest git build on DSi/3DS)
+│   │   └── TwilightBoxart.nds  (optional — on-console Wi-Fi cover downloader)
 │   ├── aplist.bin
 │   ├── savelist.bin
 │   ├── picoLoader7.bin
@@ -75,10 +78,14 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 | **A / Tap** | Open folder or launch game / homebrew |
 | **B / Back Icon** | Go to parent folder, exit Favorites/Recents, or close panel |
 | **L / R** | Fast scroll in large folders |
-| **Y / Long Press** | Open Game Panel (Cheats, Favorite toggle `R`, PKMN-Chest `SELECT`) |
+| **Y / Long Press (Touch)** | Open Game Panel in the browser (Cheats, Favorite toggle `R`, PKMN-Chest `SELECT`) |
+| **START / App Bar Gear** | Open **Settings** (Layout, Sorting, Theme, System, Brightness, Startup Folder, Wi-Fi Covers) |
 | **App Bar `♥` / `🕒`** | Toggle **Favorites** or **Recent Games** view |
 | **App Bar Pokéball** | Launch **PKMN-Chest** save editor |
-| **App Bar Gear** | Open **Settings** (Layout, Sorting, System toggles, Theme Selector, `L`/`R` Brightness) |
+
+> [!NOTE]
+> - **Returning to DSpico from a running DS game:** [Pico Loader](https://github.com/LNH-team/pico-loader) does not yet support in-game soft reset / return-to-loader in retail DS games. On a **Nintendo 3DS / New 3DS LL**, press the **HOME** button to close DS mode and relaunch DSpico.
+> - **3DS Screen Brightness:** On a 3DS / New 3DS LL, you can always change brightness inside any DS/DSi app using the native shortcut: press **HOME**, then hold **START** + **D-Pad Up / Down**.
 
 Detailed guides:
 - [Usage & Settings](docs/Usage.md)

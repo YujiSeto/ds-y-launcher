@@ -112,6 +112,11 @@ bool RomBrowserBottomScreenView::HandleInput(const InputProvider& inputProvider,
         _viewModel->NavigateUp();
         return true;
     }
+    else if (inputProvider.Triggered(InputKey::Start))
+    {
+        _viewModel->ShowDisplaySettings();
+        return true;
+    }
     return View::HandleInput(inputProvider, focusManager);
 }
 

@@ -76,6 +76,32 @@ void RomBrowserController::LaunchFile(const FileInfo& fileInfo)
 void RomBrowserController::LaunchPkmnChest()
 {
     UiSfx::Play(UiSfx::Sound::Confirm);
+    _pendingToolType = RomBrowserToolType::PkmnChest;
+    if (_saveSettingsPending)
+    {
+        _saveSettingsPending = false;
+        _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+        {
+            _appSettingsService->Save();
+            return TaskResult<void>::Completed();
+        });
+    }
+    _stateMachine.Fire(RomBrowserStateTrigger::LaunchPkmnChest);
+}
+
+void RomBrowserController::LaunchCoverDownloader()
+{
+    UiSfx::Play(UiSfx::Sound::Confirm);
+    _pendingToolType = RomBrowserToolType::CoverDownloader;
+    if (_saveSettingsPending)
+    {
+        _saveSettingsPending = false;
+        _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+        {
+            _appSettingsService->Save();
+            return TaskResult<void>::Completed();
+        });
+    }
     _stateMachine.Fire(RomBrowserStateTrigger::LaunchPkmnChest);
 }
 
@@ -150,6 +176,15 @@ void RomBrowserController::HideDisplaySettings()
 void RomBrowserController::GotoSettingsScreen()
 {
     UiSfx::Play(UiSfx::Sound::Confirm);
+    if (_saveSettingsPending)
+    {
+        _saveSettingsPending = false;
+        _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+        {
+            _appSettingsService->Save();
+            return TaskResult<void>::Completed();
+        });
+    }
     _stateMachine.Fire(RomBrowserStateTrigger::GotoSettingsScreen);
 }
 
@@ -187,6 +222,13 @@ void RomBrowserController::SetShowStatusBar(bool showStatusBar)
     _saveSettingsPending = true;
 }
 
+void RomBrowserController::SetDefaultFolder(const char* path)
+{
+    UiSfx::Play(UiSfx::Sound::Confirm);
+    _appSettingsService->GetAppSettings().defaultFolder = (path != nullptr) ? path : "";
+    _saveSettingsPending = true;
+}
+
 void RomBrowserController::Update()
 {
     _stateMachine.Update();
@@ -199,15 +241,36 @@ void RomBrowserController::Update()
         case RomBrowserState::Start:
         {
             LOG_DEBUG("RomBrowserState::Start\n");
-            const auto& lastUsed = _appSettingsService->GetAppSettings().lastUsedFilePath;
-            if (strlen(lastUsed.GetString()) != 0)
+            const auto& settings = _appSettingsService->GetAppSettings();
+            const char* defaultFolder = settings.defaultFolder.GetString();
+            const char* lastUsed = settings.lastUsedFilePath.GetString();
+
+            if (defaultFolder[0] != '\0' && strcmp(defaultFolder, "/") != 0)
             {
-                NavigateToPath(lastUsed.GetString());
+                size_t defLen = strlen(defaultFolder);
+                if (strncmp(lastUsed, defaultFolder, defLen) == 0 && lastUsed[defLen] == '/')
+                {
+                    NavigateToPath(lastUsed);
+                }
+                else
+                {
+                    NavigateToPath(defaultFolder);
+                }
             }
             else
             {
-                // Empty string instructs HandleNavigateTrigger to auto-detect default ROMs folder
-                NavigateToPath("");
+                const char* secondSlash = (lastUsed[0] == '/')
+                    ? strchr(lastUsed + 1, '/')
+                    : strchr(lastUsed, '/');
+                if (lastUsed[0] != '\0' && secondSlash != nullptr)
+                {
+                    NavigateToPath(lastUsed);
+                }
+                else
+                {
+                    // Empty string instructs HandleNavigateTrigger to auto-detect default ROMs folder
+                    NavigateToPath("");
+                }
             }
             break;
         }
@@ -348,25 +411,79 @@ void RomBrowserController::HandleNavigateTrigger()
         {
             auto trySelectDefaultFolder = [&]()
             {
+                auto info = std::make_unique<FILINFO>();
                 const char* configuredDefault = _appSettingsService->GetAppSettings().defaultFolder.GetString();
                 const char* candidates[] =
                 {
                     configuredDefault,
+                    "/roms/nds",
                     "/roms",
+                    "/nds",
+                    "/ds",
                     "/games",
-                    "/nds"
+                    "/jogos"
                 };
                 for (const char* candidate : candidates)
                 {
                     if (candidate == nullptr || candidate[0] == '\0' || strcmp(candidate, "/") == 0)
                         continue;
-                    FILINFO info;
-                    if (f_stat(candidate, &info) == FR_OK && (info.fattrib & AM_DIR))
+                    if (f_stat(candidate, info.get()) == FR_OK && (info->fattrib & AM_DIR))
                     {
                         StringUtil::Copy(_navigatePath, candidate, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
                         return;
                     }
                 }
+
+                // Auto-scan root for the first non-system folder containing .nds/.dsi/.gba ROMs
+                auto rootDir = std::make_unique<DIR>();
+                auto subDir = std::make_unique<DIR>();
+                auto subInfo = std::make_unique<FILINFO>();
+                if (f_opendir(rootDir.get(), "/") == FR_OK)
+                {
+                    while (f_readdir(rootDir.get(), info.get()) == FR_OK && info->fname[0] != '\0')
+                    {
+                        if (!(info->fattrib & AM_DIR) || (info->fattrib & AM_HID) || info->fname[0] == '.')
+                            continue;
+                        const char* name = info->fname;
+                        if (!strcasecmp(name, "_pico") || !strcasecmp(name, "_nds") ||
+                            !strcasecmp(name, "System Volume Information") || !strcasecmp(name, "$RECYCLE.BIN") ||
+                            !strcasecmp(name, "3ds") || !strcasecmp(name, "luma") ||
+                            !strcasecmp(name, "gm9") || !strcasecmp(name, "Nintendo 3DS") ||
+                            !strcasecmp(name, "DCIM") || !strcasecmp(name, "cias") ||
+                            !strcasecmp(name, "boot9strap"))
+                            continue;
+
+                        char subPath[256];
+                        subPath[0] = '/';
+                        StringUtil::Copy(subPath + 1, name, sizeof(subPath) - 1);
+                        if (f_opendir(subDir.get(), subPath) == FR_OK)
+                        {
+                            bool hasRom = false;
+                            for (int scanned = 0; scanned < 64; scanned++)
+                            {
+                                if (f_readdir(subDir.get(), subInfo.get()) != FR_OK || subInfo->fname[0] == '\0')
+                                    break;
+                                if (subInfo->fattrib & AM_DIR)
+                                    continue;
+                                const char* dot = strrchr(subInfo->fname, '.');
+                                if (dot && (!strcasecmp(dot, ".nds") || !strcasecmp(dot, ".dsi") || !strcasecmp(dot, ".gba")))
+                                {
+                                    hasRom = true;
+                                    break;
+                                }
+                            }
+                            f_closedir(subDir.get());
+                            if (hasRom)
+                            {
+                                f_closedir(rootDir.get());
+                                StringUtil::Copy(_navigatePath, subPath, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+                                return;
+                            }
+                        }
+                    }
+                    f_closedir(rootDir.get());
+                }
+
                 StringUtil::Copy(_navigatePath, "/", sizeof(_navigatePath) / sizeof(_navigatePath[0]));
             };
 
@@ -420,32 +537,59 @@ void RomBrowserController::HandleLaunchTrigger()
 
 void RomBrowserController::HandleLaunchPkmnChestTrigger()
 {
-    LOG_DEBUG("RomBrowserStateTrigger::LaunchPkmnChest\n");
+    LOG_DEBUG("RomBrowserStateTrigger::LaunchPkmnChest (tool=%d)\n", (int)_pendingToolType);
     _pkmnChestFound = false;
     _resolvedPkmnChestPath[0] = 0;
-    _pkmnChestLookupTask = _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+    auto toolType = _pendingToolType;
+    _pkmnChestLookupTask = _ioTaskQueue->Enqueue([this, toolType] (const vu8& cancelRequested)
     {
-        const char* configuredPath = _appSettingsService->GetAppSettings().pkmnChestPath.GetString();
-        const char* candidates[] =
+        auto fileInfo = std::make_unique<FILINFO>();
+        if (toolType == RomBrowserToolType::CoverDownloader)
         {
-            configuredPath,
-            "/_pico/tools/pkmn-chest.nds",
-            "/_nds/pkmn-chest/pkmn-chest.nds",
-            "/_nds/pkmn-chest.nds",
-            "/pkmn-chest.nds"
-        };
-
-        for (const char* candidate : candidates)
-        {
-            if (candidate == nullptr || candidate[0] == '\0')
-                continue;
-
-            FILINFO fileInfo;
-            if (f_stat(candidate, &fileInfo) == FR_OK && !(fileInfo.fattrib & AM_DIR))
+            const char* configuredPath = _appSettingsService->GetAppSettings().coverDownloaderPath.GetString();
+            const char* candidates[] =
             {
-                StringUtil::Copy(_resolvedPkmnChestPath, candidate, sizeof(_resolvedPkmnChestPath));
-                _pkmnChestFound = true;
-                break;
+                configuredPath,
+                "/_pico/tools/TwilightBoxart.nds",
+                "/_pico/tools/TwilightBoxart-DS-DSi.nds",
+                "/_nds/TwilightBoxart.nds",
+                "/_nds/TwilightBoxart-DS-DSi.nds",
+                "/TwilightBoxart-DS-DSi.nds",
+                "/TwilightBoxart.nds"
+            };
+            for (const char* candidate : candidates)
+            {
+                if (candidate == nullptr || candidate[0] == '\0')
+                    continue;
+                if (f_stat(candidate, fileInfo.get()) == FR_OK && !(fileInfo->fattrib & AM_DIR))
+                {
+                    StringUtil::Copy(_resolvedPkmnChestPath, candidate, sizeof(_resolvedPkmnChestPath));
+                    _pkmnChestFound = true;
+                    break;
+                }
+            }
+        }
+        else
+        {
+            const char* configuredPath = _appSettingsService->GetAppSettings().pkmnChestPath.GetString();
+            const char* candidates[] =
+            {
+                configuredPath,
+                "/_pico/tools/pkmn-chest.nds",
+                "/_nds/pkmn-chest/pkmn-chest.nds",
+                "/_nds/pkmn-chest.nds",
+                "/pkmn-chest.nds"
+            };
+            for (const char* candidate : candidates)
+            {
+                if (candidate == nullptr || candidate[0] == '\0')
+                    continue;
+                if (f_stat(candidate, fileInfo.get()) == FR_OK && !(fileInfo->fattrib & AM_DIR))
+                {
+                    StringUtil::Copy(_resolvedPkmnChestPath, candidate, sizeof(_resolvedPkmnChestPath));
+                    _pkmnChestFound = true;
+                    break;
+                }
             }
         }
 

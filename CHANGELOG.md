@@ -1,5 +1,17 @@
 # Changelog
 
+## [v2.0.2] - DSi Cache Fix, Redesigned Settings UI & Wi-Fi Cover Downloader
+
+### Fixed
+- **DSi / New 3DS LL Shared Memory Cache Bug:** Updated `common/sharedMemory.h` to use `memUncached()` on ARM9 (`0x0CFFFFxx` in DSi mode, `0x02FFFFxx` in DS mode) for all ARM7↔ARM9 shared registers (`SHARED_KEY_XY`, touch coordinates, real-time battery, and backlight brightness). Previously, ARM9 write-back D-cache in DSi mode could trap backlight requests and stall `X`/`Y` button and battery updates.
+- **Smart Startup Folder Auto-Detection:** Improved boot navigation to check `defaultFolder`, `/roms/nds`, `/roms`, `/nds`, `/ds`, `/games`, and `/jogos`, and automatically scan the SD root for the first non-system folder containing `.nds`/`.dsi`/`.gba` ROMs (while never trapping `B` / `..` navigation back to root `/`).
+
+### Added
+- **Redesigned Settings Menu (Clear List Layout):** Replaced the cryptic unlabeled icon grid with a clean, scrollable Material/DSi list menu showing explicit setting names, live values (`< Horiz. Grid >`, `ON`/`OFF`, `< 3 / 5 >`, active theme, startup folder), direct touch tapping, vertical swipe scrolling, header page switching, and contextual bottom hints.
+- **Built-In Wi-Fi Cover Downloader Integration (`TwilightBoxart`):** Launch **[TwilightBoxart-DS-DSi.nds](https://github.com/KirovAir/TwilightBoxart/releases)** directly from **Settings → Download Covers (Wi-Fi)** to automatically download 128×96 8-bit BMP covers over WPA2 Wi-Fi straight into `/_pico/covers/user/` (with multi-path auto-detection and a clean missing-file prompt).
+- **Startup Folder Setting (`Settings → Startup Folder`):** Pin the currently browsed folder as your default boot folder with one tap (or reset to `Auto` with `X`).
+- **`START` Quick Settings Shortcut:** Press **`START`** anywhere in the ROM browser to open or close Settings immediately.
+
 ## [v2.0.1] - Hardware Fixes & DSi Polish
 
 ### Fixed
