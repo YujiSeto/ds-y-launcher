@@ -13,6 +13,7 @@ void SettingsController::Initialize()
 
 void SettingsController::NavigateUp()
 {
+    App::SkipNextSplash();
     gProcessManager.Goto<App>();
 }
 
@@ -24,5 +25,6 @@ void SettingsController::SelectTheme(const char* themeFolderName)
         _appSettingsService->Save();
         return TaskResult<void>::Completed();
     });
+    App::SkipNextSplash();
     gProcessManager.Goto<App>();
 }

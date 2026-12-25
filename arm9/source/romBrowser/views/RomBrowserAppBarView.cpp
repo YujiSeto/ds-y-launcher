@@ -72,56 +72,19 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
         dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, settingsIconVramOffset);
-
-        // u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
-        // dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_SETTINGS, settingsIconVramOffset);
-
-        // u32 heartIconVramOffset = objVramManager->Alloc(heartIconTilesLen);
-        // dma_ntrCopy32(3, heartIconTiles, objVramManager->GetVramAddress(heartIconVramOffset), heartIconTilesLen);
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_FAVORITE, heartIconVramOffset);
-
-        // u32 recentIconVramOffset = objVramManager->Alloc(recentIconTilesLen);
-        // dma_ntrCopy32(3, recentIconTiles, objVramManager->GetVramAddress(recentIconVramOffset), recentIconTilesLen);
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_RECENT, recentIconVramOffset);
-
-        // u32 displaySettingsIconVramOffset;
-        // switch (_viewModel->GetRomBrowserLayout())
-        // {
-        //     case RomBrowserLayout::HorizontalIconGrid:
-        //     default:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(hGridIconTilesLen);
-        //         dma_ntrCopy32(3, hGridIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), hGridIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::VerticalIconGrid:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(vGridIconTilesLen);
-        //         dma_ntrCopy32(3, vGridIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), vGridIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::BannerList:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(bannerListIconTilesLen);
-        //         dma_ntrCopy32(3, bannerListIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), bannerListIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::FileList:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(listIconTilesLen);
-        //         dma_ntrCopy32(3, listIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), listIconTilesLen);
-        //         break;
-        //     }
-        //     case RomBrowserLayout::CoverFlow:
-        //     {
-        //         displaySettingsIconVramOffset = objVramManager->Alloc(coverflowIconTilesLen);
-        //         dma_ntrCopy32(3, coverflowIconTiles, objVramManager->GetVramAddress(displaySettingsIconVramOffset), coverflowIconTilesLen);
-        //         break;
-        //     }
-        // }
-        // _appBarView->SetButtonIcon(APP_BAR_BUTTON_DISPLAY_SETTINGS, displaySettingsIconVramOffset);
     }
+}
+
+void RomBrowserAppBarView::Update()
+{
+    auto mode = _viewModel->GetBrowseMode();
+    _appBarView->SetButtonState(APP_BAR_BUTTON_FAVORITE,
+        mode == RomBrowserBrowseMode::Favorites ? IconButtonView::State::ToggleSelected : IconButtonView::State::NoToggle);
+    _appBarView->SetButtonState(APP_BAR_BUTTON_RECENT,
+        mode == RomBrowserBrowseMode::Recents ? IconButtonView::State::ToggleSelected : IconButtonView::State::NoToggle);
+    _appBarView->SetButtonState(APP_BAR_BUTTON_TOOLS,
+        mode == RomBrowserBrowseMode::Tools ? IconButtonView::State::ToggleSelected : IconButtonView::State::NoToggle);
+    ViewContainer::Update();
 }
 
 SharedPtr<View> RomBrowserAppBarView::MoveFocus(const SharedPtr<View>& currentFocus, FocusMoveDirection direction, View* source)

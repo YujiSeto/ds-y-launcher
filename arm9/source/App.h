@@ -40,7 +40,10 @@ public:
     void Run() override;
     void Exit() override;
 
+    static void SkipNextSplash() { sSkipNextSplash = true; }
+
 private:
+    static bool sSkipNextSplash;
     struct VramState
     {
         u32 _subObjVramState;

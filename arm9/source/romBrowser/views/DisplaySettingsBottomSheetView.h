@@ -14,7 +14,7 @@ class DisplaySettingsBottomSheetView : public BottomSheetView
 
 public:
     static constexpr int VISIBLE_ROWS = 5;
-    static constexpr int ITEM_COUNT = 7;
+    static constexpr int ITEM_COUNT = 9;
 
     void InitVram(const VramContext& vramContext) override;
     void Update() override;
@@ -30,7 +30,6 @@ public:
 
     void Focus(FocusManager& focusManager) override
     {
-        // Focus child label whose GetParent() == this so FocusManager dispatches input & D-Pad here
         focusManager.Focus(_titleLabel);
     }
 
@@ -40,13 +39,15 @@ protected:
 private:
     enum SettingItem
     {
-        ItemLayout = 0,
+        ItemAppearance = 0,
+        ItemLayout,
         ItemSorting,
-        ItemTheme,
+        ItemStatusBar,
         ItemBootSplash,
         ItemUiSfx,
-        ItemStatusBar,
-        ItemStartupFolder
+        ItemStartupFolder,
+        ItemInGameExit,
+        ItemGameLanguage
     };
 
     DisplaySettingsViewModel* _viewModel;

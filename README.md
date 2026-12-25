@@ -12,14 +12,14 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 - **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
 - **Favorites & Recent Games Hubs:** Pin up to 32 favorite games across any subfolder (`/_pico/favorites.json`) and automatically track your last 16 played titles in most-recently-used order (`/_pico/recents.json`), accessible right from the App Bar (`♥` and `🕒` buttons) with full cover art, animated DSi icons, and cheat support.
 - **Hardware UI Sound Effects (SFX):** Subtle Nintendo DSi-inspired cursor clicks, confirm chimes, back swooshes, and launch arpeggios synthesized on ARM9 and played over dedicated ARM7 PCM hardware channel 2 without interfering with `.bcstm` background music.
-- **Redesigned List-Style Settings Menu (`START` or Gear):** Clean, labeled scrollable Settings sheet (7 focused options, no mystery icons!) to switch **Layout**, **Sorting**, **Theme**, **Boot Splash**, **UI Sound FX**, **Top Status Bar**, and **Startup Folder**—with direct touch support and live hints.
+- **Minimalist Settings Menu (`START` or Gear):** Clean, labeled scrollable Settings sheet (9 options across 2 neat pages) to toggle **Appearance (`Dark / Light`)**, **Layout**, **Sorting**, **Status Bar**, **Boot Splash**, **UI Sound**, **Games Folder**, **In-Game Exit** combo, and **Game Language** (for [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases)).
 - **Dynamic Tools Hub (`/_pico/tools/`):** Tap the **Tools** (wrench) button on the App Bar to view and launch any `.nds` homebrew utility placed in `/_pico/tools/` (e.g., `pkmn-chest.nds`, `TwilightBoxart-DS-DSi.nds` for Wi-Fi cover downloading, `GodMode9i.nds`, etc.) with real icons and banners—without overwriting `lastUsedFilePath` or polluting Recent Games.
-- **Smart Auto-Open ROMs Folder & Clean Browser:** Automatically opens your configured `defaultFolder`, common ROM folders (`/roms/nds`, `/roms`, `/nds`, `/ds`, `/games`, `/jogos`), or auto-scans root for your `.nds` folder on boot, while hiding internal system folders (`_pico`, `_nds`, `System Volume Information`, `$RECYCLE.BIN`).
+- **Smart Games Folder Lock & Clean Browser:** Automatically opens your games folder (`/roms`, `/games`, `/nds`, or auto-detected) and keeps the Back button / `B` cleanly inside it while hiding internal system/EmuNAND folders (`_pico`, `_nds`, `photo`, `shared2`, `sys`, `sha`, `_picoboot.nds`, etc.).
 
-### Minimalist Nintendo DS Look & Dynamic Dark Mode
-- **Dynamic Dark Mode Themes Included:** Ships with **Material Dark** (`material_dark`) and a minimalist monochrome **DS Dark** (`ds_dark`) theme in `/_pico/themes/`, alongside light **Material Design 3** and **Raspberry**.
-- **Automatic Dark Splash & Black Fades:** Whenever a theme with `"darkTheme": true` is active, the classic Nintendo DS boot splash automatically switches to a dark charcoal/silver palette and all screen transitions fade to/from black instead of flashing bright white.
-- **Minimalist Nintendo DS Icons (`icon.bmp` & `icon_dark.bmp`):** Includes matching light and dark 32×32 minimalist dual-screen Nintendo DS icons (ready for both `LAUNCHER.nds` via `DARK_ICON=1` and custom `dspico-bootloader` Hybrid firmware on modded 3DS systems—see [Custom 3DS HOME Menu Icon Guide](docs/Custom3DSIcon.md)).
+### Minimalist DS Dark & DS Light Mode
+- **One-Tap Dark / Light Switching:** Built-in minimalist monochrome **`DS Dark`** (default) and **`DS Light`** themes switch seamlessly right from **Settings → Appearance** in ~0.25s without replaying the boot splash or swapping `_picoboot.nds`.
+- **Automatic Dark/Light Splash & Fades:** Boot splash and screen transitions automatically match your active Dark or Light appearance.
+- **Single Unified ROM:** Ships one clean `LAUNCHER.nds` (with the minimalist dark Nintendo DS icon) plus both `icon.bmp` and `icon_dark.bmp` for optional custom 3DS HOME Menu Hybrid firmware ([docs/Custom3DSIcon.md](docs/Custom3DSIcon.md)).
 
 ### Dynamic Tools Hub (`/_pico/tools/`)
 - **Drop-In Utility Folder:** Place any `.nds` utility inside `/_pico/tools/`—such as [PKMN-Chest (`git` build)](https://github.com/Universal-Team/pkmn-chest/releases/tag/git) or [TwilightBoxart-DS-DSi.nds](https://github.com/KirovAir/TwilightBoxart/releases/latest) (Wi-Fi cover downloader)—and access them anytime from the **Tools** button on the App Bar.
@@ -40,9 +40,9 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 ## SD Card Installation
 
 1. Download the latest release zip from the [Releases](https://github.com/YujiSeto/ds-y-launcher/releases) page (or compile from source).
-2. Copy `LAUNCHER.nds` (or `LAUNCHER_dark.nds` if you prefer the dark icon embedded in the ROM) to the root of your SD card and rename it to **`_picoboot.nds`** (for DSpico).
-3. Copy the `_pico/` folder to the root of your SD card.
-4. Make sure the [Pico Loader](https://github.com/LNH-team/pico-loader) binaries (`aplist.bin`, `savelist.bin`, `picoLoader7.bin`, and `picoLoader9.bin`) are also placed inside `/_pico/`.
+2. Copy `LAUNCHER.nds` to the root of your SD card and rename it to **`_picoboot.nds`** (for DSpico).
+3. Copy the `_pico/` folder to the root of your SD card *(on macOS, merge rather than replacing so you keep existing covers/settings)*.
+4. Place the [Pico Loader](https://github.com/LNH-team/pico-loader) or [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases) binaries (`aplist.bin`, `savelist.bin`, `patchlist.bin`, `picoLoader7.bin`, `picoLoader9.bin`) inside `/_pico/`.
 5. *(Optional — Tools)* Copy any `.nds` utilities into `/_pico/tools/` so they appear under the **Tools** button on the App Bar, for example:
    - [PKMN-Chest (`git` Continuous Build)](https://github.com/Universal-Team/pkmn-chest/releases/tag/git) *(use the `git` build on DSi / 3DS — see [PkmnChest.md](docs/PkmnChest.md))*
    - [TwilightBoxart-DS-DSi.nds](https://github.com/KirovAir/TwilightBoxart/releases/latest) *(downloads all game covers over Wi-Fi straight into `/_pico/covers/user/`)*
@@ -52,15 +52,14 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 .
 ├── _pico/
 │   ├── themes/
-│   │   ├── material/
-│   │   ├── material_dark/
 │   │   ├── ds_dark/
-│   │   └── raspberry/
+│   │   └── ds_light/
 │   ├── tools/
 │   │   ├── pkmn-chest.nds      (optional — use latest git build on DSi/3DS)
 │   │   └── TwilightBoxart.nds  (optional — on-console Wi-Fi cover downloader)
 │   ├── aplist.bin
 │   ├── savelist.bin
+│   ├── patchlist.bin
 │   ├── picoLoader7.bin
 │   ├── picoLoader9.bin
 │   ├── settings.json           (auto-generated)
@@ -80,7 +79,7 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 | **B / Back Icon** | Go to parent folder, exit Favorites/Recents, or close panel |
 | **L / R** | Fast scroll in large folders |
 | **Y / Long Press (Touch)** | Open Game Panel in the browser (Cheats & Favorite toggle `R`) |
-| **START / App Bar Gear** | Open **Settings** (Layout, Sorting, Theme, System, Startup Folder) |
+| **START / App Bar Gear** | Open **Settings** (Appearance Dark/Light, Layout, Sorting, System, In-Game Exit, Game Language) |
 | **App Bar `♥` / `🕒`** | Toggle **Favorites** or **Recent Games** view |
 | **App Bar Wrench** | Open **Tools** hub (lists all `.nds` utilities installed in `/_pico/tools/`) |
 
@@ -107,11 +106,11 @@ Detailed guides:
 git clone --recursive https://github.com/YujiSeto/ds-y-launcher.git
 cd ds-y-launcher
 
-# Standard build (light minimalist DS icon)
+# Standard build (minimalist dark DS icon)
 docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make -j4
 
-# Optional: build with the dark minimalist DS icon
-docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make DARK_ICON=1 -j4
+# Optional: build with the light minimalist DS icon
+docker run --rm -v "$PWD":/work -w /work skylyrac/blocksds:slim-v1.16.0 make LIGHT_ICON=1 -j4
 ```
 
 ### Using Local BlocksDS

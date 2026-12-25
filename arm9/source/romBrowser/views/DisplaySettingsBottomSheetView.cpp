@@ -14,24 +14,25 @@
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
 #include "cheatSelector.h"
+#include "picoLoader7.h"
 #include "sfx/UiSfx.h"
 #include "DisplaySettingsBottomSheetView.h"
 
-#define TITLE_LABEL_X       16
+#define TITLE_LABEL_X       18
 #define TITLE_LABEL_Y       10
 
-#define PAGE_LABEL_X        160
+#define PAGE_LABEL_X        168
 #define PAGE_LABEL_Y        12
 
 #define LIST_X              16
 #define LIST_Y              30
 #define LIST_WIDTH          224
 #define ROW_HEIGHT          22
-#define NAME_LABEL_X        22
-#define VALUE_LABEL_X       128
+#define NAME_LABEL_X        24
+#define VALUE_LABEL_X       122
 
-#define HINT_LABEL_X        16
-#define HINT_LABEL_Y        144
+#define HINT_LABEL_X        18
+#define HINT_LABEL_Y        145
 
 static constexpr RomBrowserLayout sLayouts[4] =
 {
@@ -43,22 +44,85 @@ static constexpr RomBrowserLayout sLayouts[4] =
 
 static constexpr const char* sLayoutNames[4] =
 {
-    "< Horiz. Grid >",
-    "< Vert. Grid >",
-    "< Banner List >",
-    "< Cover Flow >"
+    "Horiz. Grid",
+    "Vert. Grid",
+    "Banner List",
+    "Cover Flow"
+};
+
+struct ExitComboPreset
+{
+    u16 mask;
+    const char* label;
+};
+
+static constexpr ExitComboPreset sExitCombos[6] =
+{
+    { 0x0314, "L+R+Right+SEL" },
+    { 0x0384, "L+R+Down+SEL" },
+    { 0x0344, "L+R+Up+SEL" },
+    { 0x0324, "L+R+Left+SEL" },
+    { 0x0388, "L+R+Down+STA" },
+    { 0x0318, "L+R+Right+STA" }
+};
+
+struct GameLangPreset
+{
+    u8 code;
+    const char* label;
+};
+
+static constexpr GameLangPreset sGameLanguages[7] =
+{
+    { PLOAD_GAME_LANGUAGE_AUTO,     "Auto" },
+    { PLOAD_GAME_LANGUAGE_ENGLISH,  "English" },
+    { PLOAD_GAME_LANGUAGE_SPANISH,  "Spanish" },
+    { PLOAD_GAME_LANGUAGE_FRENCH,   "French" },
+    { PLOAD_GAME_LANGUAGE_GERMAN,   "German" },
+    { PLOAD_GAME_LANGUAGE_ITALIAN,  "Italian" },
+    { PLOAD_GAME_LANGUAGE_JAPANESE, "Japanese" }
 };
 
 static constexpr const char16_t* sItemNames[DisplaySettingsBottomSheetView::ITEM_COUNT] =
 {
+    u"Appearance",
     u"Layout",
     u"Sorting",
-    u"Theme",
+    u"Status Bar",
     u"Boot Splash",
-    u"UI Sound FX",
-    u"Top Status Bar",
-    u"Startup Folder"
+    u"UI Sound",
+    u"Games Folder",
+    u"In-Game Exit",
+    u"Game Lang"
 };
+
+static int findExitComboIndex(u16 mask)
+{
+    for (int i = 0; i < 6; i++)
+    {
+        if (sExitCombos[i].mask == mask)
+            return i;
+    }
+    return 0;
+}
+
+static int findGameLanguageIndex(u8 code)
+{
+    for (int i = 0; i < 7; i++)
+    {
+        if (sGameLanguages[i].code == code)
+            return i;
+    }
+    return 0;
+}
+
+static const char* stripDrive(const char* raw)
+{
+    if (!raw || !raw[0])
+        return "/";
+    const char* colon = strchr(raw, ':');
+    return (colon && colon[1]) ? (colon + 1) : raw;
+}
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     DisplaySettingsViewModel* viewModel, const MaterialColorScheme* materialColorScheme,
@@ -67,8 +131,8 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
     , _materialColorScheme(materialColorScheme)
     , _focusManager(focusManager)
     , _titleLabel(Label2DView::CreateShared(140, 16, 24, fontRepository->GetFont(FontType::Medium11)))
-    , _pageLabel(Label2DView::CreateShared(80, 16, 20, fontRepository->GetFont(FontType::Medium7_5)))
-    , _hintLabel(Label2DView::CreateShared(224, 16, 64, fontRepository->GetFont(FontType::Medium7_5)))
+    , _pageLabel(Label2DView::CreateShared(70, 16, 16, fontRepository->GetFont(FontType::Medium7_5)))
+    , _hintLabel(Label2DView::CreateShared(220, 16, 64, fontRepository->GetFont(FontType::Medium7_5)))
 {
     _titleLabel->SetText(u"Settings");
     _pageLabel->SetHorizontalAlignment(Alignment::End);
@@ -80,9 +144,9 @@ DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
-        _nameLabels[i] = Label2DView::CreateShared(106, 16, 24, fontRepository->GetFont(FontType::Regular10));
+        _nameLabels[i] = Label2DView::CreateShared(96, 16, 24, fontRepository->GetFont(FontType::Regular10));
         _nameLabels[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
-        _valueLabels[i] = Label2DView::CreateShared(106, 16, 28, fontRepository->GetFont(FontType::Medium10));
+        _valueLabels[i] = Label2DView::CreateShared(112, 16, 28, fontRepository->GetFont(FontType::Medium10));
         _valueLabels[i]->SetHorizontalAlignment(Alignment::End);
         _valueLabels[i]->SetEllipsisStyle(LabelView::EllipsisStyle::Ellipsis);
         AddChildTail(_nameLabels[i].GetPointer());
@@ -107,16 +171,12 @@ void DisplaySettingsBottomSheetView::InitVram(const VramContext& vramContext)
 
 void DisplaySettingsBottomSheetView::RefreshVisibleRows()
 {
-    char pageBuf[24];
-    int first = _scrollOffset + 1;
-    int last = _scrollOffset + VISIBLE_ROWS;
     if (_scrollOffset == 0)
-        mini_snprintf(pageBuf, sizeof(pageBuf), "%d-%d / %d  v", first, last, ITEM_COUNT);
+        _pageLabel->SetText(u"1 / 2  v");
     else if (_scrollOffset >= ITEM_COUNT - VISIBLE_ROWS)
-        mini_snprintf(pageBuf, sizeof(pageBuf), "^  %d-%d / %d", first, last, ITEM_COUNT);
+        _pageLabel->SetText(u"^  2 / 2");
     else
-        mini_snprintf(pageBuf, sizeof(pageBuf), "^ %d-%d / %d v", first, last, ITEM_COUNT);
-    _pageLabel->SetText(pageBuf);
+        _pageLabel->SetText(u"^  1-2  v");
 
     for (int i = 0; i < VISIBLE_ROWS; i++)
     {
@@ -130,9 +190,20 @@ void DisplaySettingsBottomSheetView::RefreshRow(int visibleIdx, int itemIdx)
 {
     _nameLabels[visibleIdx]->SetText(sItemNames[itemIdx]);
 
+    bool sel = (itemIdx == _selectedIndex);
     char buf[40];
     switch (itemIdx)
     {
+        case ItemAppearance:
+        {
+            const char* mode = _viewModel->IsDarkAppearance() ? "Dark" : "Light";
+            if (sel)
+                mini_snprintf(buf, sizeof(buf), "< %s >", mode);
+            else
+                mini_snprintf(buf, sizeof(buf), "%s", mode);
+            _valueLabels[visibleIdx]->SetText(buf);
+            break;
+        }
         case ItemLayout:
         {
             auto mode = _viewModel->GetRomBrowserDisplayMode();
@@ -145,56 +216,63 @@ void DisplaySettingsBottomSheetView::RefreshRow(int visibleIdx, int itemIdx)
                     break;
                 }
             }
-            _valueLabels[visibleIdx]->SetText(sLayoutNames[idx]);
+            if (sel)
+                mini_snprintf(buf, sizeof(buf), "< %s >", sLayoutNames[idx]);
+            else
+                mini_snprintf(buf, sizeof(buf), "%s", sLayoutNames[idx]);
+            _valueLabels[visibleIdx]->SetText(buf);
             break;
         }
         case ItemSorting:
         {
-            auto sort = _viewModel->GetRomBrowserSortMode();
-            _valueLabels[visibleIdx]->SetText(
-                sort == RomBrowserSortMode::NameDescending ? u"< Name Z - A >" : u"< Name A - Z >");
-            break;
-        }
-        case ItemTheme:
-        {
-            const char* theme = _viewModel->GetThemeName();
-            mini_snprintf(buf, sizeof(buf), "%s >", (theme && theme[0]) ? theme : "material");
+            const char* label = (_viewModel->GetRomBrowserSortMode() == RomBrowserSortMode::NameDescending)
+                ? "Z - A" : "A - Z";
+            if (sel)
+                mini_snprintf(buf, sizeof(buf), "< %s >", label);
+            else
+                mini_snprintf(buf, sizeof(buf), "%s", label);
             _valueLabels[visibleIdx]->SetText(buf);
             break;
         }
-        case ItemBootSplash:
-        {
-            _valueLabels[visibleIdx]->SetText(_viewModel->GetShowSplash() ? u"ON" : u"OFF");
-            break;
-        }
-        case ItemUiSfx:
-        {
-            _valueLabels[visibleIdx]->SetText(_viewModel->GetUiSfxEnabled() ? u"ON" : u"OFF");
-            break;
-        }
         case ItemStatusBar:
-        {
             _valueLabels[visibleIdx]->SetText(_viewModel->GetShowStatusBar() ? u"ON" : u"OFF");
             break;
-        }
+        case ItemBootSplash:
+            _valueLabels[visibleIdx]->SetText(_viewModel->GetShowSplash() ? u"ON" : u"OFF");
+            break;
+        case ItemUiSfx:
+            _valueLabels[visibleIdx]->SetText(_viewModel->GetUiSfxEnabled() ? u"ON" : u"OFF");
+            break;
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
-            if (defFolder != nullptr && defFolder[0] != '\0')
-            {
-                _valueLabels[visibleIdx]->SetText(defFolder);
-            }
+            _valueLabels[visibleIdx]->SetText(
+                (defFolder != nullptr && defFolder[0] != '\0') ? defFolder : "Auto");
+            break;
+        }
+        case ItemInGameExit:
+        {
+            const char* label = sExitCombos[findExitComboIndex(_viewModel->GetExitComboKeys())].label;
+            if (sel)
+                mini_snprintf(buf, sizeof(buf), "< %s >", label);
             else
-            {
-                _valueLabels[visibleIdx]->SetText(u"Auto");
-            }
+                mini_snprintf(buf, sizeof(buf), "%s", label);
+            _valueLabels[visibleIdx]->SetText(buf);
+            break;
+        }
+        case ItemGameLanguage:
+        {
+            const char* label = sGameLanguages[findGameLanguageIndex(_viewModel->GetGameLanguage())].label;
+            if (sel)
+                mini_snprintf(buf, sizeof(buf), "< %s >", label);
+            else
+                mini_snprintf(buf, sizeof(buf), "%s", label);
+            _valueLabels[visibleIdx]->SetText(buf);
             break;
         }
         default:
-        {
             _valueLabels[visibleIdx]->SetText(u"");
             break;
-        }
     }
 }
 
@@ -202,59 +280,63 @@ void DisplaySettingsBottomSheetView::UpdateHintForSelectedItem()
 {
     switch (_selectedIndex)
     {
+        case ItemAppearance:
+            _hintLabel->SetText(u"Switch minimalist DS Dark / DS Light mode");
+            break;
         case ItemLayout:
-            _hintLabel->SetText(u"A / Left / Right: switch game view");
+            _hintLabel->SetText(u"Change how games are displayed");
             break;
         case ItemSorting:
-            _hintLabel->SetText(u"A / Left / Right: change sort order");
-            break;
-        case ItemTheme:
-            _hintLabel->SetText(u"A / Tap: choose Light, Dark or custom theme");
-            break;
-        case ItemBootSplash:
-            _hintLabel->SetText(u"Show minimalist Nintendo DS startup splash");
-            break;
-        case ItemUiSfx:
-            _hintLabel->SetText(u"Play synthesized DSi-style menu sounds");
+            _hintLabel->SetText(u"Sort games alphabetically");
             break;
         case ItemStatusBar:
-            _hintLabel->SetText(u"Show user, clock & battery on top screen");
+            _hintLabel->SetText(u"Show profile name, clock & battery on top");
+            break;
+        case ItemBootSplash:
+            _hintLabel->SetText(u"Show minimalist Nintendo DS splash on boot");
+            break;
+        case ItemUiSfx:
+            _hintLabel->SetText(u"Play subtle menu sound effects");
             break;
         case ItemStartupFolder:
         {
-            const char* cur = _viewModel->GetCurrentFolderPath();
-            const char* colon = cur ? strchr(cur, ':') : nullptr;
-            const char* cleanCur = (colon && colon[1]) ? (colon + 1) : ((cur && cur[0]) ? cur : "/");
             char buf[64];
-            mini_snprintf(buf, sizeof(buf), "A: Set '%s'  |  X: Auto", cleanCur);
+            mini_snprintf(buf, sizeof(buf), "A: Pin '%s'  |  X: Auto", stripDrive(_viewModel->GetCurrentFolderPath()));
             _hintLabel->SetText(buf);
             break;
         }
+        case ItemInGameExit:
+            _hintLabel->SetText(u"Hold combo in DS games (Pico Loader Enhanced)");
+            break;
+        case ItemGameLanguage:
+            _hintLabel->SetText(u"Force DS game language (Pico Loader Enhanced)");
+            break;
         default:
-            _hintLabel->SetText(u"D-Pad: Navigate   A: Change   B: Close");
+            _hintLabel->SetText(u"D-Pad: Move   A: Change   B: Close");
             break;
     }
 }
 
 bool DisplaySettingsBottomSheetView::IsItemValueAccent(int itemIdx) const
 {
+    if (itemIdx == _selectedIndex)
+        return true;
+
     switch (itemIdx)
     {
-        case ItemTheme:
-            return true;
+        case ItemStatusBar:
+            return _viewModel->GetShowStatusBar();
         case ItemBootSplash:
             return _viewModel->GetShowSplash();
         case ItemUiSfx:
             return _viewModel->GetUiSfxEnabled();
-        case ItemStatusBar:
-            return _viewModel->GetShowStatusBar();
         case ItemStartupFolder:
         {
             const char* def = _viewModel->GetDefaultFolder();
             return def != nullptr && def[0] != '\0';
         }
         default:
-            return itemIdx == _selectedIndex;
+            return false;
     }
 }
 
@@ -270,6 +352,9 @@ void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
 {
     switch (itemIdx)
     {
+        case ItemAppearance:
+            _viewModel->ToggleAppearance();
+            break;
         case ItemLayout:
         {
             auto mode = _viewModel->GetRomBrowserDisplayMode();
@@ -297,6 +382,10 @@ void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
             _dirty = true;
             break;
         }
+        case ItemStatusBar:
+            _viewModel->ToggleShowStatusBar();
+            _dirty = true;
+            break;
         case ItemBootSplash:
             _viewModel->ToggleShowSplash();
             _dirty = true;
@@ -305,22 +394,32 @@ void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
             _viewModel->ToggleUiSfxEnabled();
             _dirty = true;
             break;
-        case ItemStatusBar:
-            _viewModel->ToggleShowStatusBar();
-            _dirty = true;
-            break;
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
-            const char* curRaw = _viewModel->GetCurrentFolderPath();
-            const char* colon = curRaw ? strchr(curRaw, ':') : nullptr;
-            const char* curFolder = (colon && colon[1]) ? (colon + 1) : ((curRaw && curRaw[0]) ? curRaw : "/");
+            const char* curFolder = stripDrive(_viewModel->GetCurrentFolderPath());
             if (defFolder != nullptr && defFolder[0] != '\0' && strcasecmp(defFolder, curFolder) == 0)
                 _viewModel->ClearDefaultFolder();
             else if (delta < 0)
                 _viewModel->ClearDefaultFolder();
             else
                 _viewModel->SetCurrentFolderAsDefault();
+            _dirty = true;
+            break;
+        }
+        case ItemInGameExit:
+        {
+            int idx = findExitComboIndex(_viewModel->GetExitComboKeys());
+            idx = (idx + delta + 6) % 6;
+            _viewModel->SetExitComboKeys(sExitCombos[idx].mask);
+            _dirty = true;
+            break;
+        }
+        case ItemGameLanguage:
+        {
+            int idx = findGameLanguageIndex(_viewModel->GetGameLanguage());
+            idx = (idx + delta + 7) % 7;
+            _viewModel->SetGameLanguage(sGameLanguages[idx].code);
             _dirty = true;
             break;
         }
@@ -331,17 +430,21 @@ void DisplaySettingsBottomSheetView::AdjustItem(int itemIdx, int delta)
 
 void DisplaySettingsBottomSheetView::ActivateItem(int itemIdx, int tapX)
 {
+    int delta = (tapX >= VALUE_LABEL_X && tapX < VALUE_LABEL_X + 52) ? -1 : 1;
     switch (itemIdx)
     {
+        case ItemAppearance:
+            _viewModel->ToggleAppearance();
+            break;
         case ItemLayout:
         case ItemSorting:
-        {
-            int delta = (tapX >= VALUE_LABEL_X && tapX < VALUE_LABEL_X + 52) ? -1 : 1;
+        case ItemInGameExit:
+        case ItemGameLanguage:
             AdjustItem(itemIdx, delta);
             break;
-        }
-        case ItemTheme:
-            _viewModel->GotoSettingsScreen();
+        case ItemStatusBar:
+            _viewModel->ToggleShowStatusBar();
+            _dirty = true;
             break;
         case ItemBootSplash:
             _viewModel->ToggleShowSplash();
@@ -351,16 +454,10 @@ void DisplaySettingsBottomSheetView::ActivateItem(int itemIdx, int tapX)
             _viewModel->ToggleUiSfxEnabled();
             _dirty = true;
             break;
-        case ItemStatusBar:
-            _viewModel->ToggleShowStatusBar();
-            _dirty = true;
-            break;
         case ItemStartupFolder:
         {
             const char* defFolder = _viewModel->GetDefaultFolder();
-            const char* curRaw = _viewModel->GetCurrentFolderPath();
-            const char* colon = curRaw ? strchr(curRaw, ':') : nullptr;
-            const char* curFolder = (colon && colon[1]) ? (colon + 1) : ((curRaw && curRaw[0]) ? curRaw : "/");
+            const char* curFolder = stripDrive(_viewModel->GetCurrentFolderPath());
             if (defFolder != nullptr && defFolder[0] != '\0' && strcasecmp(defFolder, curFolder) == 0)
                 _viewModel->ClearDefaultFolder();
             else
@@ -400,9 +497,8 @@ void DisplaySettingsBottomSheetView::Draw(GraphicsContext& graphicsContext)
     u32 oldPrio = graphicsContext.SetPriority(1);
     {
         auto backColor = _materialColorScheme->GetColor(md::sys::color::surfaceContainerLow);
-        auto selectedBg = RgbMixer::Lerp(backColor, _materialColorScheme->onSurface, 10, 100);
+        auto selectedBg = RgbMixer::Lerp(backColor, _materialColorScheme->onSurface, 12, 100);
 
-        // Draw highlight bar behind the selected row (painter's order: drawn before child labels)
         int selectedVisible = _selectedIndex - _scrollOffset;
         if (selectedVisible >= 0 && selectedVisible < VISIBLE_ROWS && _selectorVramOffset != 0)
         {
@@ -568,7 +664,6 @@ void DisplaySettingsBottomSheetView::HandlePenUp(const Point& lastTouchPoint, Fo
             int localY = lastTouchPoint.y - _position.y;
             if (localY < LIST_Y && lastTouchPoint.x >= 150)
             {
-                // Tap on header page counter flips between Page 1 (0..4) and Page 2 (5..9)
                 _scrollOffset = (_scrollOffset == 0) ? (ITEM_COUNT - VISIBLE_ROWS) : 0;
                 _selectedIndex = _scrollOffset;
                 UiSfx::Play(UiSfx::Sound::Move);

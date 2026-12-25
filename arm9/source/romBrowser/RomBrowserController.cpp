@@ -2,6 +2,7 @@
 #include <array>
 #include "picoLoaderBootstrap.h"
 #include "PicoLoaderProcess.h"
+#include "App.h"
 #include "settings/SettingsProcess.h"
 #include "FileType/ExtensionFileTypeProvider.h"
 #include "FileType/FileType.h"
@@ -234,6 +235,40 @@ void RomBrowserController::SetDefaultFolder(const char* path)
     {
         _homeFolderResolved = false;
     }
+    _saveSettingsPending = true;
+}
+
+bool RomBrowserController::IsDarkAppearance() const
+{
+    const char* theme = _appSettingsService->GetAppSettings().theme.GetString();
+    return strcasecmp(theme, "ds_light") != 0 && strcasecmp(theme, "material") != 0;
+}
+
+void RomBrowserController::ToggleAppearance()
+{
+    UiSfx::Play(UiSfx::Sound::Confirm);
+    _appSettingsService->GetAppSettings().theme = IsDarkAppearance() ? "ds_light" : "ds_dark";
+    _saveSettingsPending = false;
+    _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+    {
+        _appSettingsService->Save();
+        return TaskResult<void>::Completed();
+    });
+    App::SkipNextSplash();
+    gProcessManager.Goto<App>();
+}
+
+void RomBrowserController::SetExitComboKeys(u16 keys)
+{
+    UiSfx::Play(UiSfx::Sound::Confirm);
+    _appSettingsService->GetAppSettings().exitComboKeys = keys;
+    _saveSettingsPending = true;
+}
+
+void RomBrowserController::SetGameLanguage(u8 language)
+{
+    UiSfx::Play(UiSfx::Sound::Confirm);
+    _appSettingsService->GetAppSettings().gameLanguage = language;
     _saveSettingsPending = true;
 }
 
@@ -681,6 +716,10 @@ void RomBrowserController::UpdateLastUsedFilepath()
 
 void RomBrowserController::SetPicoLoaderParams() const
 {
+    const auto& settings = _appSettingsService->GetAppSettings();
+    pload_setExitComboKeys(settings.exitComboKeys);
+    pload_setGameLanguage(settings.gameLanguage);
+
     auto loadParams = pload_getLoadParams();
     loadParams->savePath[0] = 0;
     loadParams->arguments[0] = 0;

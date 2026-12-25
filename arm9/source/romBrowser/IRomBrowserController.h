@@ -40,9 +40,15 @@ public:
     virtual void GotoSettingsScreen() = 0;
 
     virtual const char* GetActiveThemeName() const = 0;
+    virtual bool IsDarkAppearance() const = 0;
+    virtual void ToggleAppearance() = 0;
     virtual const char* GetCurrentFolderPath() const = 0;
     virtual const char* GetDefaultFolder() const = 0;
     virtual void SetDefaultFolder(const char* path) = 0;
+    virtual u16 GetExitComboKeys() const = 0;
+    virtual void SetExitComboKeys(u16 keys) = 0;
+    virtual u8 GetGameLanguage() const = 0;
+    virtual void SetGameLanguage(u8 language) = 0;
     virtual bool IsTriggerFileFavorite() const = 0;
     virtual void ToggleTriggerFileFavorite() = 0;
     virtual bool GetShowSplash() const = 0;

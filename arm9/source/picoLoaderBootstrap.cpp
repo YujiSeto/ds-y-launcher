@@ -2,6 +2,7 @@
 #include <nds/arm9/video.h>
 #include <nds/arm9/cache.h>
 #include "core/Environment.h"
+#include <stddef.h>
 #include <string.h>
 #include <libtwl/rtos/rtosIrq.h>
 #include <libtwl/mem/memVram.h>
@@ -19,9 +20,15 @@
 typedef void (*pico_loader_9_func_t)(void);
 
 static pload_params_t sLoadParams;
-static char sLauncherPath[256] alignas(32);
+static char sLauncherPath[256] alignas(32) = "fat:/_picoboot.nds";
 static PicoLoaderBootDrive sBootDrive;
 static const pload_cheats_t* sCheatData = nullptr;
+static u16 sGameLanguage = PLOAD_GAME_LANGUAGE_AUTO;
+static u16 sExitComboKeys = 0x0314;
+
+static_assert(offsetof(pload_header7_t, v4) == 0x414);
+static_assert(offsetof(pload_header7_t, enhanced) == 0x480);
+static_assert(sizeof(pload_header7_t) == 0x48C);
 
 pload_params_t* pload_getLoadParams()
 {
@@ -35,12 +42,25 @@ void pload_setBootDrive(PicoLoaderBootDrive bootDrive)
 
 void pload_setLauncherPath(const char* launcherPath)
 {
-    StringUtil::Copy(sLauncherPath, launcherPath, sizeof(sLauncherPath));
+    if (launcherPath != nullptr && launcherPath[0] != '\0')
+    {
+        StringUtil::Copy(sLauncherPath, launcherPath, sizeof(sLauncherPath));
+    }
 }
 
 void pload_setCheatData(const pload_cheats_t* cheatData)
 {
     sCheatData = cheatData;
+}
+
+void pload_setGameLanguage(u16 gameLanguage)
+{
+    sGameLanguage = gameLanguage;
+}
+
+void pload_setExitComboKeys(u16 exitComboKeys)
+{
+    sExitComboKeys = exitComboKeys;
 }
 
 void pload_start()
@@ -101,6 +121,18 @@ void pload_start()
     if (header->apiVersion >= 3)
     {
         header->v3.cheats = sCheatData;
+    }
+    if (header->apiVersion >= 4)
+    {
+        header->v4.gameLanguage = sGameLanguage;
+    }
+    if (header->enhanced.magic == PLOAD_ENHANCED_MAGIC)
+    {
+        header->enhanced.flags = 0;
+        if ((u32)header->entryPoint >= 0x06000000 + sizeof(pload_header7_t))
+        {
+            header->enhanced.exitComboKeys = sExitComboKeys;
+        }
     }
     mem_setVramCMapping(MEM_VRAM_C_ARM7_00000);
     mem_setVramDMapping(MEM_VRAM_D_ARM7_20000);

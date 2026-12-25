@@ -43,12 +43,8 @@ public:
         _romBrowserController->HideDisplaySettings();
     }
 
-    void GotoSettingsScreen()
-    {
-        _romBrowserController->GotoSettingsScreen();
-    }
-
-    const char* GetThemeName() const { return _romBrowserController->GetActiveThemeName(); }
+    bool IsDarkAppearance() const { return _romBrowserController->IsDarkAppearance(); }
+    void ToggleAppearance() { _romBrowserController->ToggleAppearance(); }
 
     bool GetShowSplash() const { return _romBrowserController->GetShowSplash(); }
     void ToggleShowSplash() { _romBrowserController->SetShowSplash(!GetShowSplash()); }
@@ -64,14 +60,19 @@ public:
 
     void SetCurrentFolderAsDefault()
     {
-        const char* current = _romBrowserController->GetCurrentFolderPath();
-        _romBrowserController->SetDefaultFolder(current);
+        _romBrowserController->SetDefaultFolder(_romBrowserController->GetCurrentFolderPath());
     }
 
     void ClearDefaultFolder()
     {
         _romBrowserController->SetDefaultFolder("");
     }
+
+    u16 GetExitComboKeys() const { return _romBrowserController->GetExitComboKeys(); }
+    void SetExitComboKeys(u16 keys) { _romBrowserController->SetExitComboKeys(keys); }
+
+    u8 GetGameLanguage() const { return _romBrowserController->GetGameLanguage(); }
+    void SetGameLanguage(u8 language) { _romBrowserController->SetGameLanguage(language); }
 
 private:
     IRomBrowserController* _romBrowserController;

@@ -20,6 +20,8 @@
 #define KEY_SHOW_SPLASH              "showSplash"
 #define KEY_UI_SFX_ENABLED           "uiSfxEnabled"
 #define KEY_SHOW_STATUS_BAR          "showStatusBar"
+#define KEY_EXIT_COMBO_KEYS          "exitComboKeys"
+#define KEY_GAME_LANGUAGE            "gameLanguage"
 #define KEY_FILE_ASSOCIATIONS        "fileAssociations"
 #define KEY_FILE_ASSOCIATIONS_APPLICATION_PATH  "appPath"
 
@@ -141,6 +143,8 @@ static std::unique_ptr<u8[]> writeJson(const AppSettings* appSettings, u32& leng
     json[KEY_SHOW_SPLASH] = appSettings->showSplash;
     json[KEY_UI_SFX_ENABLED] = appSettings->uiSfxEnabled;
     json[KEY_SHOW_STATUS_BAR] = appSettings->showStatusBar;
+    json[KEY_EXIT_COMBO_KEYS] = appSettings->exitComboKeys;
+    json[KEY_GAME_LANGUAGE] = appSettings->gameLanguage;
     serializeFileAssociations(json, appSettings);
 
     u32 outputSize = measureJsonPretty(json);
@@ -185,6 +189,8 @@ static void readJson(AppSettings* appSettings, const JsonDocument& json)
     appSettings->showSplash = json[KEY_SHOW_SPLASH] | appSettings->showSplash;
     appSettings->uiSfxEnabled = json[KEY_UI_SFX_ENABLED] | appSettings->uiSfxEnabled;
     appSettings->showStatusBar = json[KEY_SHOW_STATUS_BAR] | appSettings->showStatusBar;
+    appSettings->exitComboKeys = json[KEY_EXIT_COMBO_KEYS] | appSettings->exitComboKeys;
+    appSettings->gameLanguage = json[KEY_GAME_LANGUAGE] | appSettings->gameLanguage;
 
     RomBrowserLayout romBrowserLayout;
     if (tryParseRomBrowserLayout(json[KEY_ROM_BROWSER_LAYOUT].as<const char*>(),

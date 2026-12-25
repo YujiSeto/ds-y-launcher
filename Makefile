@@ -15,10 +15,10 @@ NAME		:= 	LAUNCHER
 GAME_TITLE	:= Nintendo DS
 GAME_SUBTITLE	:= DS Y Launcher
 GAME_AUTHOR	:= YujiSeto
-ifeq ($(DARK_ICON),1)
-    GAME_ICON	:= icon_dark.bmp
-else
+ifeq ($(LIGHT_ICON),1)
     GAME_ICON	:= icon.bmp
+else
+    GAME_ICON	:= icon_dark.bmp
 endif
 
 # DLDI and internal SD slot of DSi

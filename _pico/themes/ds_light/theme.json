@@ -1,0 +1,12 @@
+{
+    "type": "material",
+    "name": "DS Light",
+    "description": "Minimalist Nintendo DS light theme.",
+    "author": "YujiSeto",
+    "primaryColor": {
+        "r": 185,
+        "g": 190,
+        "b": 200
+    },
+    "darkTheme": false
+}

@@ -30,18 +30,20 @@ When enabled (on by default), the top screen displays a classic Nintendo DSi-ins
 
 ## Settings Menu
 
-Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page counter) to scroll through all 7 labeled options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
+Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page indicator) to move through all 9 minimalist options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
 
+- **Appearance:** Switch instantly between minimalist **`Dark`** (`DS Dark`) and **`Light`** (`DS Light`) mode.
 - **Layout:** Cycle between Horizontal Icon Grid, Vertical Icon Grid, Banner List, and Cover Flow.
 - **Sorting:** Switch between Name (`A - Z`) and Name (`Z - A`).
-- **Theme:** Open the full-screen Theme Selector (`material`, `material_dark`, `ds_dark`, `raspberry`, or custom themes).
+- **Status Bar:** Toggle the top-screen profile name, clock, and battery bar on or off.
 - **Boot Splash:** Toggle the minimalist Nintendo DS startup splash on or off.
-- **UI Sound FX:** Toggle synthesized Nintendo DSi-style UI clicks and chimes on or off.
-- **Top Status Bar:** Toggle the top-screen username, clock, and battery status bar on or off.
-- **Startup Folder:** Pin the currently browsed folder as your default boot folder (press `X` or tap again to reset to `Auto`).
+- **UI Sound:** Toggle synthesized menu sound effects on or off.
+- **Games Folder:** Pin the currently browsed folder as your library root (press `X` or tap again to reset to `Auto`).
+- **In-Game Exit:** Pick your return-to-launcher hotkey (`L+R+Right+SEL`, `L+R+Down+SEL`, `L+R+Up+SEL`, `L+R+Left+SEL`, `L+R+Down+STA`, `L+R+Right+STA`) when using [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases).
+- **Game Lang:** Force DS game language (`Auto`, `English`, `Spanish`, `French`, `German`, `Italian`, `Japanese`) when using Pico Loader Enhanced.
 
 > [!NOTE]
-> **Returning to DSpico from a running DS game:** Pico Loader does not yet support in-game soft reset (`Return to loader`) in retail DS games. On a **3DS / New 3DS LL**, press the **HOME** button to exit DS mode and reopen DSpico.
+> **Returning to DSpico from a running DS game:** With [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases), hold your **In-Game Exit** combo (~1 second) in standard DS games to return directly to DS Y Launcher. For DSi-Enhanced games running in DSi mode or homebrew apps on a **3DS / New 3DS LL**, press the **HOME** button to exit DS mode and reopen DSpico.
 
 ## Settings File (`/_pico/settings.json`)
 
@@ -49,12 +51,12 @@ Settings are automatically persisted to `/_pico/settings.json` and can also be e
 - `language` — Display language (`english`).
 - `romBrowserLayout` — Layout mode (`HorizontalIconGrid`, `VerticalIconGrid`, `BannerList`, `CoverFlow`).
 - `romBrowserSortMode` — Sort order (`NameAscending`, `NameDescending`).
-- `theme` — Folder name of the active theme inside `/_pico/themes/` (e.g., `material`, `material_dark`, `ds_dark`, `raspberry`). Any theme with `"darkTheme": true` automatically switches the boot splash screen and fades to dark mode.
-- `lastUsedFilePath` — Full path of the most recently launched game or homebrew (automatically updated).
-- `defaultFolder` — Optional default startup folder (e.g., `/roms`). When unset (`Auto`), DS Y Launcher automatically opens `/roms/nds`, `/roms`, `/nds`, `/ds`, `/games`, `/jogos`, or scans root for the first non-system folder containing `.nds`/`.dsi`/`.gba` ROMs.
-- `pkmnChestPath` — Path to `pkmn-chest.nds` on the SD card (default: `/_pico/tools/pkmn-chest.nds`). See [PkmnChest.md](PkmnChest.md).
-- `coverDownloaderPath` — Path to `TwilightBoxart-DS-DSi.nds` on the SD card (default: `/_pico/tools/TwilightBoxart.nds`).
+- `theme` — Active theme (`ds_dark` or `ds_light` built-in, or any custom theme folder in `/_pico/themes/`).
+- `lastUsedFilePath` — Full path of the most recently launched game (automatically updated).
+- `defaultFolder` — Optional pinned games folder (e.g., `/roms`). When unset (`Auto`), DS Y Launcher automatically detects your ROM folder and locks Back navigation cleanly inside it.
 - `showSplash` — Show (`true`) or skip (`false`) the startup boot splash screen (default: `true`).
 - `uiSfxEnabled` — Enable (`true`) or mute (`false`) synthesized UI sound effects (default: `true`).
-- `showStatusBar` — Show (`true`) or hide (`false`) the DSi top status bar (default: `true`).
+- `showStatusBar` — Show (`true`) or hide (`false`) the top status bar (default: `true`).
+- `exitComboKeys` — Bitmask for Pico Loader Enhanced in-game exit combo (default: `788` / `0x0314` = `L+R+Right+SELECT`).
+- `gameLanguage` — Pico Loader Enhanced game language code (`255` = Auto, `0` = JP, `1` = EN, `2` = FR, `3` = DE, `4` = IT, `5` = ES).
 - `fileAssociations` — Custom file extension associations; see [FileAssociations.md](FileAssociations.md).

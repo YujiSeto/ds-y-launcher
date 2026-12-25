@@ -39,6 +39,9 @@ public:
         return _appSettingsService->GetAppSettings().theme.GetString();
     }
 
+    bool IsDarkAppearance() const override;
+    void ToggleAppearance() override;
+
     const char* GetCurrentFolderPath() const override
     {
         return _lastFolderPath;
@@ -50,6 +53,12 @@ public:
     }
 
     void SetDefaultFolder(const char* path) override;
+
+    u16 GetExitComboKeys() const override { return _appSettingsService->GetAppSettings().exitComboKeys; }
+    void SetExitComboKeys(u16 keys) override;
+
+    u8 GetGameLanguage() const override { return _appSettingsService->GetAppSettings().gameLanguage; }
+    void SetGameLanguage(u8 language) override;
 
     bool IsTriggerFileFavorite() const override { return _triggerIsFavorite; }
     void ToggleTriggerFileFavorite() override;

@@ -34,6 +34,8 @@
 
 #define SPLASH_FRAMES       44
 
+bool App::sSkipNextSplash = false;
+
 static constexpr u16 sSplashTopDarkPal[16] alignas(4) =
 {
     0x7C1F, 0x0C62, 0x14A4, 0x2507, 0x398B, 0x4A10, 0x1CC6, 0x3DCD,
@@ -132,7 +134,9 @@ void App::Run()
     }
     _isDarkTheme = themeInfo->GetIsDarkTheme();
 
-    bool showSplash = _appSettingsService.GetAppSettings().showSplash;
+    bool skipOnce = sSkipNextSplash;
+    sSkipNextSplash = false;
+    bool showSplash = _appSettingsService.GetAppSettings().showSplash && !skipOnce;
     if (showSplash)
     {
         DisplaySplashScreen(_isDarkTheme);
@@ -228,7 +232,7 @@ void App::Run()
 
 void App::MainLoop()
 {
-    bool showSplash = _appSettingsService.GetAppSettings().showSplash;
+    bool showSplash = (REG_DISPCNT_SUB & (1 << 9)) != 0;
     bool fadeIn = showSplash;
     bool revealWithoutSplash = !showSplash;
     u16 fadeMask = _isDarkTheme ? 0x8000 : 0x4000;

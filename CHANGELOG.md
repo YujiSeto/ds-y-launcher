@@ -1,5 +1,17 @@
 # Changelog
 
+## [v2.1.0] - Minimalist DS Dark / DS Light OS & Pico Loader Enhanced Integration
+
+### Added
+- **One-Tap Minimalist `Dark / Light` Appearance Toggle (`Settings → Appearance`):** Added a matching monochrome **`DS Light`** twin theme alongside **`DS Dark`** (both built directly into the ROM as well as in `/_pico/themes/`). Switch instantly between Dark and Light mode right from Settings without leaving the launcher, replaying the splash screen, or ever swapping `_picoboot.nds`.
+- **Pico Loader Enhanced Integration (`API v4` & `PLE1`):**
+  - **`In-Game Exit` Setting:** Choose your return-to-launcher button combo (`L+R+Right+SEL`, `L+R+Down+SEL`, `L+R+Up+SEL`, `L+R+Left+SEL`, `L+R+Down+STA`, `L+R+Right+STA`) directly in Settings when using [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases).
+  - **`Game Language` Setting:** Force the language DS games boot in (`Auto`, `English`, `Spanish`, `French`, `German`, `Italian`, `Japanese`)—especially useful on Japanese New 3DS LL consoles.
+- **Active App Bar Tab Highlighting:** The active hub icon (**Favorites**, **Recents**, or **Tools**) now highlights in the accent color so you always see which view is active.
+
+### Changed
+- **Minimalist Visual Refresh:** Bundled `_pico/themes/` now keeps only the clean monochrome **`DS Dark`** (default) and **`DS Light`** pair; Settings hides `< >` arrows on unselected rows for a calmer, modern look; and releases ship a **single unified `LAUNCHER.nds`** (no more separate light/dark ROM confusion).
+
 ## [v2.0.5] - Cleaner Settings & Top Status Bar Polish
 
 ### Changed

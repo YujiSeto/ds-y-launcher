@@ -76,6 +76,10 @@ std::unique_ptr<ThemeInfo> ThemeInfoFactory::CreateFromThemeFolder(const TCHAR* 
     const auto file = std::make_unique<File>();
     if (file->Open(pathBuffer, FA_READ | FA_OPEN_EXISTING) != FR_OK)
     {
+        if (!strcasecmp(folderName, "ds_light"))
+            return CreateLightTheme();
+        if (!strcasecmp(folderName, "ds_dark"))
+            return CreateFallbackTheme();
         return nullptr;
     }
 

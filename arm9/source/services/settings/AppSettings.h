@@ -8,7 +8,7 @@ class AppSettings
 {
 public:
     String<char, 16> language = "english";
-    String<char, 64> theme = "material";
+    String<char, 64> theme = "ds_dark";
     String<char, 256> lastUsedFilePath = "";
     String<char, 256> defaultFolder = "";
     String<char, 256> pkmnChestPath = "/_pico/tools/pkmn-chest.nds";
@@ -16,6 +16,8 @@ public:
     bool showSplash = true;
     bool uiSfxEnabled = true;
     bool showStatusBar = true;
+    u16 exitComboKeys = 0x0314;
+    u8 gameLanguage = 0xFF;
     RomBrowserDisplaySettings romBrowserDisplaySettings;
 
     std::unique_ptr<FileAssociation[]> fileAssociations;
