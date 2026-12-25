@@ -89,6 +89,16 @@ bool PkmnChestNotFoundBottomSheetView::HandleInput(
     return false;
 }
 
+void PkmnChestNotFoundBottomSheetView::HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager)
+{
+    if (GetBounds().Contains(lastTouchPoint))
+    {
+        Close();
+        return;
+    }
+    BottomSheetView::HandlePenUp(lastTouchPoint, focusManager);
+}
+
 void PkmnChestNotFoundBottomSheetView::Close()
 {
     _romBrowserController->HidePkmnChestNotFound();

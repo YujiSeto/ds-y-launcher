@@ -16,10 +16,12 @@ public:
     void Update() override;
     void Draw(GraphicsContext& graphicsContext) override;
     bool HandleInput(const InputProvider& inputProvider, FocusManager& focusManager) override;
+    void HandlePenUp(const Point& lastTouchPoint, FocusManager& focusManager) override;
 
     void Focus(FocusManager& focusManager) override
     {
-        focusManager.Focus(SharedFromThis());
+        // Focus a child view whose GetParent() == this so FocusManager::Update() dispatches input
+        focusManager.Focus(_titleLabel);
     }
 
 protected:

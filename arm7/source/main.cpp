@@ -114,7 +114,8 @@ static void updateBatteryStatus()
     u16 status = SHARED_BATTERY_VALID;
     if (isDSiMode())
     {
-        u8 batt = mcu_readReg(MCU_REG_BATT_INFO);
+        // BPTWL register 0x20 (MCU_REG_POWER_INFO): bits 0..3 = battery level (0x0..0xF), bit 7 = charging
+        u8 batt = mcu_readReg(MCU_REG_POWER_INFO);
         if (batt & 0x80)
         {
             status |= SHARED_BATTERY_CHARGING;
@@ -138,6 +139,47 @@ static void updateBatteryStatus()
         status |= pmic_isBatteryLow() ? 1 : 4;
     }
     SHARED_BATTERY_STATUS = status;
+}
+
+static void initBacklightStatus()
+{
+    SHARED_BACKLIGHT_REQ = 0;
+    if (isDSiMode())
+    {
+        u8 level = mcu_readReg(MCU_REG_BACKLIGHT);
+        if (level > 4)
+            level = 4;
+        SHARED_BACKLIGHT_STATUS = SHARED_BACKLIGHT_VALID | (4u << SHARED_BACKLIGHT_MAX_SHIFT) | level;
+    }
+    else
+    {
+        u8 level = pmic_readRegister(PMIC_REG_BACKLIGHT) & PMIC_BACKLIGHT_MASK;
+        SHARED_BACKLIGHT_STATUS = SHARED_BACKLIGHT_VALID | (3u << SHARED_BACKLIGHT_MAX_SHIFT) | level;
+    }
+}
+
+static void processBacklightRequest()
+{
+    u16 req = SHARED_BACKLIGHT_REQ;
+    if (!(req & SHARED_BACKLIGHT_REQ_FLAG))
+        return;
+
+    SHARED_BACKLIGHT_REQ = 0;
+    u8 level = req & SHARED_BACKLIGHT_LEVEL_MASK;
+    if (isDSiMode())
+    {
+        if (level > 4)
+            level = 4;
+        mcu_writeReg(MCU_REG_BACKLIGHT, level);
+        SHARED_BACKLIGHT_STATUS = SHARED_BACKLIGHT_VALID | (4u << SHARED_BACKLIGHT_MAX_SHIFT) | level;
+    }
+    else
+    {
+        if (level > 3)
+            level = 3;
+        pmic_setBacklightLevel(level);
+        SHARED_BACKLIGHT_STATUS = SHARED_BACKLIGHT_VALID | (3u << SHARED_BACKLIGHT_MAX_SHIFT) | level;
+    }
 }
 
 static void initializeArm7()
@@ -183,6 +225,7 @@ static void initializeArm7()
 
     touch_init();
     updateBatteryStatus();
+    initBacklightStatus();
 
     ipc_setArm7SyncBits(7);
 }
@@ -275,6 +318,7 @@ int main()
             batteryPollCounter = 0;
             updateBatteryStatus();
         }
+        processBacklightRequest();
         updateArm7();
     }
 

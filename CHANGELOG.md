@@ -1,5 +1,15 @@
 # Changelog
 
+## [v2.0.1] - Hardware Fixes & DSi Polish
+
+### Fixed
+- **Real Battery Level on DSi & New 3DS LL:** Fixed ARM7 battery telemetry to read `MCU_REG_POWER_INFO` (`0x20`) instead of `MCU_REG_BATT_INFO` (`0x02`), which previously caused the battery icon to always show 1 bar.
+- **PKMN-Chest Missing Dialog Lockup:** Fixed `PkmnChestNotFoundBottomSheetView` focusing itself (`parent == nullptr`), which caused `FocusManager` to ignore `A`/`B`/`Y` input; it now focuses its child label and also closes cleanly when tapped anywhere on the sheet.
+
+### Added
+- **Auto-Open into ROMs Folder & Clean System Folder Hiding:** Automatically boots into `defaultFolder` (or `/roms`, `/games`, `/nds` if found) when `lastUsedFilePath` is empty/missing, and hides `_pico`, `_nds`, `System Volume Information`, and `$RECYCLE.BIN` from the browser.
+- **On-Screen Hardware Backlight Brightness Control:** Press `L` or `R` inside the Settings sheet to adjust real screen brightness via DSi MCU (`0x41`) / DS PMIC.
+
 ## [v2.0.0] - DS Y Launcher (Nintendo DSi / DS OS Edition)
 
 Initial turbo-charged **DS Y Launcher** release forked from LNH Team's Pico Launcher.

@@ -12,7 +12,8 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 - **DSi-Style Top Status Bar:** Displays your real Nintendo DS/DSi/3DS console username (from `PersonalData`), hardware mode badge (`DSi` or `DS`), live RTC date & 24-hour clock, and real-time hardware battery level (1–4 bars + charging indicator read directly from the DSi MCU / DS PMIC on ARM7).
 - **Favorites & Recent Games Hubs:** Pin up to 32 favorite games across any subfolder (`/_pico/favorites.json`) and automatically track your last 16 played titles in most-recently-used order (`/_pico/recents.json`), accessible right from the App Bar (`♥` and `🕒` buttons) with full cover art, animated DSi icons, and cheat support.
 - **Hardware UI Sound Effects (SFX):** Subtle Nintendo DSi-inspired cursor clicks, confirm chimes, back swooshes, and launch arpeggios synthesized on ARM9 and played over dedicated ARM7 PCM hardware channel 2 without interfering with `.bcstm` background music.
-- **On-Screen System Settings:** Toggle **Boot Splash Screen**, **UI Sound Effects**, and **DSi Top Status Bar** directly inside the launcher's Settings sheet—no need to pull your microSD card to edit JSON files.
+- **On-Screen System Settings & Hardware Brightness:** Toggle **Boot Splash Screen**, **UI Sound Effects**, and **DSi Top Status Bar**, or press **`L` / `R`** to adjust real hardware screen backlight brightness (DSi MCU / DS PMIC) directly inside the Settings sheet—no need to pull your microSD card to edit JSON files.
+- **Auto-Open ROMs Folder & Clean Browser:** Automatically opens your configured `defaultFolder` (or `/roms`, `/games`, `/nds` if present) on first boot and hides internal system folders (`_pico`, `_nds`, `System Volume Information`, `$RECYCLE.BIN`).
 
 ### Minimalist Nintendo DS Look & Dynamic Dark Mode
 - **Dynamic Dark Mode Themes Included:** Ships with **Material Dark** (`material_dark`) and a minimalist monochrome **DS Dark** (`ds_dark`) theme in `/_pico/themes/`, alongside light **Material Design 3** and **Raspberry**.
@@ -77,7 +78,7 @@ It keeps Pico Launcher's instant boot times, 60 fps fluidity, and Material Desig
 | **Y / Long Press** | Open Game Panel (Cheats, Favorite toggle `R`, PKMN-Chest `SELECT`) |
 | **App Bar `♥` / `🕒`** | Toggle **Favorites** or **Recent Games** view |
 | **App Bar Pokéball** | Launch **PKMN-Chest** save editor |
-| **App Bar Gear** | Open **Settings** (Layout, Sorting, System toggles, Theme Selector) |
+| **App Bar Gear** | Open **Settings** (Layout, Sorting, System toggles, Theme Selector, `L`/`R` Brightness) |
 
 Detailed guides:
 - [Usage & Settings](docs/Usage.md)

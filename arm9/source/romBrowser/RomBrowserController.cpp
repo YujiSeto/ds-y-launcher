@@ -206,7 +206,8 @@ void RomBrowserController::Update()
             }
             else
             {
-                NavigateToPath("/");
+                // Empty string instructs HandleNavigateTrigger to auto-detect default ROMs folder
+                NavigateToPath("");
             }
             break;
         }
@@ -345,12 +346,40 @@ void RomBrowserController::HandleNavigateTrigger()
         }
         else
         {
-            if (strcmp(_navigatePath, "/") != 0) // can't f_stat on root dir
+            auto trySelectDefaultFolder = [&]()
+            {
+                const char* configuredDefault = _appSettingsService->GetAppSettings().defaultFolder.GetString();
+                const char* candidates[] =
+                {
+                    configuredDefault,
+                    "/roms",
+                    "/games",
+                    "/nds"
+                };
+                for (const char* candidate : candidates)
+                {
+                    if (candidate == nullptr || candidate[0] == '\0' || strcmp(candidate, "/") == 0)
+                        continue;
+                    FILINFO info;
+                    if (f_stat(candidate, &info) == FR_OK && (info.fattrib & AM_DIR))
+                    {
+                        StringUtil::Copy(_navigatePath, candidate, sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+                        return;
+                    }
+                }
+                StringUtil::Copy(_navigatePath, "/", sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+            };
+
+            if (_navigatePath[0] == '\0')
+            {
+                trySelectDefaultFolder();
+            }
+            else if (strcmp(_navigatePath, "/") != 0 && strcmp(_navigatePath, "..") != 0) // can't f_stat on root dir or parent nav
             {
                 FILINFO fileInfo;
                 if (f_stat(_navigatePath, &fileInfo) != FR_OK)
                 {
-                    StringUtil::Copy(_navigatePath, "/", sizeof(_navigatePath) / sizeof(_navigatePath[0]));
+                    trySelectDefaultFolder();
                 }
                 else if (!(fileInfo.fattrib & AM_DIR))
                 {

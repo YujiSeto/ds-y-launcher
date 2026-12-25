@@ -23,6 +23,9 @@
 #include "gui/input/InputProvider.h"
 #include "themes/material/MaterialColorScheme.h"
 #include "themes/IFontRepository.h"
+#include "core/mini-printf.h"
+#include "sharedMemory.h"
+#include "sfx/UiSfx.h"
 #include "DisplaySettingsBottomSheetView.h"
 
 #define TITLE_LABEL_X       20
@@ -331,6 +334,25 @@ bool DisplaySettingsBottomSheetView::HandleInput(
     if (inputProvider.Triggered(InputKey::B))
     {
         _viewModel->Close();
+        return true;
+    }
+    else if (inputProvider.Triggered(InputKey::L) || inputProvider.Triggered(InputKey::R))
+    {
+        u16 status = SHARED_BACKLIGHT_STATUS;
+        if (status & SHARED_BACKLIGHT_VALID)
+        {
+            int level = status & SHARED_BACKLIGHT_LEVEL_MASK;
+            int maxLevel = (status & SHARED_BACKLIGHT_MAX_MASK) >> SHARED_BACKLIGHT_MAX_SHIFT;
+            if (inputProvider.Triggered(InputKey::L) && level > 0)
+                level--;
+            else if (inputProvider.Triggered(InputKey::R) && level < maxLevel)
+                level++;
+            SHARED_BACKLIGHT_REQ = SHARED_BACKLIGHT_REQ_FLAG | (u16)level;
+            UiSfx::Play(UiSfx::Sound::Move);
+            char buf[48];
+            mini_snprintf(buf, sizeof(buf), "Screen Brightness: %d / %d  (L / R)", level + 1, maxLevel + 1);
+            _hintLabel->SetText(buf);
+        }
         return true;
     }
     return false;

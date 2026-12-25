@@ -21,7 +21,13 @@ std::unique_ptr<const FileInfo*[]> SdFolder::FilterAndSort(
     for (int i = 0; i < _fileCount; i++)
     {
         const FileInfo* file = _files[i];
-        bool isHidden = file->GetFileName()[0] == '.' || file->IsHidden();
+        const char* name = file->GetFileName();
+        bool isSystemFolder = file->GetFileType()->GetClassification() == FileTypeClassification::Folder &&
+            (!strcasecmp(name, "_pico") ||
+             !strcasecmp(name, "_nds") ||
+             !strcasecmp(name, "System Volume Information") ||
+             !strcasecmp(name, "$RECYCLE.BIN"));
+        bool isHidden = name[0] == '.' || file->IsHidden() || isSystemFolder;
         auto classification = file->GetFileType()->GetClassification();
         if (classification != FileTypeClassification::Unknown &&
             (!isHidden || filterSortParams.includeHiddenFiles))
