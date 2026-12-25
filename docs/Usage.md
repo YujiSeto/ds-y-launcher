@@ -10,14 +10,14 @@ From the main screen you can browse your SD card, switch to **Favorites** or **R
 - **A:** Open a folder, or launch a game / homebrew.
 - **B:** Go to the parent folder, exit Favorites/Recents, or close a bottom sheet.
 - **L and R:** Scroll quickly through long lists.
-- **Y (or Long Press with Touch on a game):** Open the Game Panel in the browser ([Cheats](Cheats.md), Favorite toggle via **R** or Heart icon, and [PKMN-Chest](PkmnChest.md) via **SELECT** or Pokéball icon).
+- **Y (or Long Press with Touch on a game):** Open the Game Panel in the browser ([Cheats](Cheats.md) and Favorite toggle via **R** or Heart icon).
 - **START:** Open or close the **Settings** menu from anywhere in the browser.
 - **App Bar Buttons:**
-  - **Back Arrow:** Navigate to parent folder (or return from Favorites/Recents).
+  - **Back Arrow:** Navigate to parent folder (or return from Favorites/Recents/Tools).
   - **Heart (`♥`):** Toggle the **Favorites** hub (`/_pico/favorites.json`).
   - **Clock (`🕒`):** Toggle the **Recent Games** hub (`/_pico/recents.json`).
-  - **Pokéball:** Launch **PKMN-Chest** Pokémon save editor.
-  - **Gear:** Open the **Settings** sheet.
+  - **Wrench:** Toggle the **Tools** hub (lists all `.nds` utilities installed in `/_pico/tools/`, such as `pkmn-chest.nds` and `TwilightBoxart-DS-DSi.nds`).
+  - **Gear:** Open the **Settings** menu.
 
 Touch input is supported throughout the interface.
 
@@ -30,7 +30,7 @@ When enabled (on by default), the top screen displays a classic Nintendo DSi-ins
 
 ## Settings Menu
 
-Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page counter) to scroll through all 10 labeled options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
+Open **Settings** by pressing **`START`** or tapping the gear icon on the App Bar. Use **D-Pad Up/Down** (or swipe vertically / tap the top-right page counter) to scroll through all 8 labeled options, and press **`A`**, **`Left`/`Right`**, or tap any row directly:
 
 - **Layout:** Cycle between Horizontal Icon Grid, Vertical Icon Grid, Banner List, and Cover Flow.
 - **Sorting:** Switch between Name (`A - Z`) and Name (`Z - A`).
@@ -40,8 +40,6 @@ Open **Settings** by pressing **`START`** or tapping the gear icon on the App Ba
 - **Top Status Bar:** Toggle the top-screen username, clock, and battery status bar on or off.
 - **Brightness:** Adjust hardware backlight brightness via DSi MCU (`0x41`, 5 levels) / DS PMIC (4 levels) using `Left`/`Right`, `L`/`R`, or tap. *(On Nintendo 3DS / New 3DS LL, the guaranteed native shortcut is **HOME** → hold **START** + **D-Pad Up / Down**.)*
 - **Startup Folder:** Pin the currently browsed folder as your default boot folder (press `X` or tap again to reset to `Auto`).
-- **Download Covers:** Launch `TwilightBoxart-DS-DSi.nds` to download all game covers over Wi-Fi straight into `/_pico/covers/user/`.
-- **PKMN-Chest:** Launch `pkmn-chest.nds` directly from Settings.
 
 > [!NOTE]
 > **Returning to DSpico from a running DS game:** Pico Loader does not yet support in-game soft reset (`Return to loader`) in retail DS games. On a **3DS / New 3DS LL**, press the **HOME** button to exit DS mode and reopen DSpico.

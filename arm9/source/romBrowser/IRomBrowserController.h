@@ -16,13 +16,8 @@ enum class RomBrowserBrowseMode
 {
     Folder,
     Favorites,
-    Recents
-};
-
-enum class RomBrowserToolType
-{
-    PkmnChest,
-    CoverDownloader
+    Recents,
+    Tools
 };
 
 class IRomBrowserController
@@ -34,10 +29,9 @@ public:
     virtual void NavigateToPath(const TCHAR* name) = 0;
     virtual void ShowFavorites() = 0;
     virtual void ShowRecents() = 0;
+    virtual void ShowTools() = 0;
     virtual RomBrowserBrowseMode GetBrowseMode() const = 0;
     virtual void LaunchFile(const FileInfo& fileInfo) = 0;
-    virtual void LaunchPkmnChest() = 0;
-    virtual void LaunchCoverDownloader() = 0;
     virtual void HidePkmnChestNotFound() = 0;
     virtual void ShowGameInfo(const FileInfo& fileInfo) = 0;
     virtual void HideGameInfo() = 0;
@@ -45,9 +39,6 @@ public:
     virtual void HideDisplaySettings() = 0;
     virtual void GotoSettingsScreen() = 0;
 
-    virtual RomBrowserToolType GetActiveMissingTool() const = 0;
-    virtual const char* GetConfiguredPkmnChestPath() const = 0;
-    virtual const char* GetConfiguredCoverDownloaderPath() const = 0;
     virtual const char* GetActiveThemeName() const = 0;
     virtual const char* GetCurrentFolderPath() const = 0;
     virtual const char* GetDefaultFolder() const = 0;

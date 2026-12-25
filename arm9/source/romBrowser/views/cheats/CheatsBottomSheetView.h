@@ -30,7 +30,7 @@ public:
         if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
             _cheatListRecycler->Focus(focusManager);
         else
-            focusManager.Focus(_pkmnChestButton);
+            focusManager.Focus(_favoriteButton);
     }
 
 protected:
@@ -45,7 +45,6 @@ private:
     SharedPtr<CheatsAdapter> _cheatsAdapter;
     SharedPtr<IconButton2DView> _upButton;
     SharedPtr<IconButton2DView> _favoriteButton;
-    SharedPtr<IconButton2DView> _pkmnChestButton;
     u32 _heartIconVramOffset = 0;
     u32 _heartFilledIconVramOffset = 0;
     const MaterialColorScheme* _materialColorScheme;

@@ -3,7 +3,7 @@
 #include "gui/GraphicsContext.h"
 #include "gui/VramContext.h"
 #include "backIcon.h"
-#include "pkmnChestIcon.h"
+#include "toolsIcon.h"
 #include "settingsIcon.h"
 #include "heartIcon.h"
 #include "recentIcon.h"
@@ -36,9 +36,9 @@ RomBrowserAppBarView::RomBrowserAppBarView(
     {
         ((RomBrowserAppBarViewModel*)arg)->ShowRecents();
     }, _viewModel);
-    _appBarView->SetButtonAction(APP_BAR_BUTTON_PKMN_CHEST, [] (IconButtonView* sender, void* arg)
+    _appBarView->SetButtonAction(APP_BAR_BUTTON_TOOLS, [] (IconButtonView* sender, void* arg)
     {
-        ((RomBrowserAppBarViewModel*)arg)->LaunchPkmnChest();
+        ((RomBrowserAppBarViewModel*)arg)->ShowTools();
     }, _viewModel);
     _appBarView->SetButtonAction(APP_BAR_BUTTON_DISPLAY_SETTINGS, [] (IconButtonView* sender, void* arg)
     {
@@ -65,9 +65,9 @@ void RomBrowserAppBarView::InitVram(const VramContext& vramContext)
         dma_ntrCopy32(3, recentIconTiles, objVramManager->GetVramAddress(recentIconVramOffset), recentIconTilesLen);
         _appBarView->SetButtonIcon(APP_BAR_BUTTON_RECENT, recentIconVramOffset);
 
-        u32 pkmnChestIconVramOffset = objVramManager->Alloc(pkmnChestIconTilesLen);
-        dma_ntrCopy32(3, pkmnChestIconTiles, objVramManager->GetVramAddress(pkmnChestIconVramOffset), pkmnChestIconTilesLen);
-        _appBarView->SetButtonIcon(APP_BAR_BUTTON_PKMN_CHEST, pkmnChestIconVramOffset);
+        u32 toolsIconVramOffset = objVramManager->Alloc(toolsIconTilesLen);
+        dma_ntrCopy32(3, toolsIconTiles, objVramManager->GetVramAddress(toolsIconVramOffset), toolsIconTilesLen);
+        _appBarView->SetButtonIcon(APP_BAR_BUTTON_TOOLS, toolsIconVramOffset);
 
         u32 settingsIconVramOffset = objVramManager->Alloc(settingsIconTilesLen);
         dma_ntrCopy32(3, settingsIconTiles, objVramManager->GetVramAddress(settingsIconVramOffset), settingsIconTilesLen);

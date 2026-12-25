@@ -24,28 +24,15 @@ public:
     void NavigateToPath(const TCHAR* name) override;
     void ShowFavorites() override;
     void ShowRecents() override;
+    void ShowTools() override;
     RomBrowserBrowseMode GetBrowseMode() const override { return _browseMode; }
     void LaunchFile(const FileInfo& fileInfo) override;
-    void LaunchPkmnChest() override;
-    void LaunchCoverDownloader() override;
     void HidePkmnChestNotFound() override;
     void ShowGameInfo(const FileInfo& fileInfo) override;
     void HideGameInfo() override;
     void ShowDisplaySettings() override;
     void HideDisplaySettings() override;
     void GotoSettingsScreen() override;
-
-    RomBrowserToolType GetActiveMissingTool() const override { return _pendingToolType; }
-
-    const char* GetConfiguredPkmnChestPath() const override
-    {
-        return _appSettingsService->GetAppSettings().pkmnChestPath.GetString();
-    }
-
-    const char* GetConfiguredCoverDownloaderPath() const override
-    {
-        return _appSettingsService->GetAppSettings().coverDownloaderPath.GetString();
-    }
 
     const char* GetActiveThemeName() const override
     {
@@ -120,10 +107,7 @@ private:
     bool _favoritesRefreshPending = false;
     bool _refreshFavoritesOnBrowser = false;
     QueueTask<void> _navigateTask;
-    QueueTask<void> _pkmnChestLookupTask;
-    RomBrowserToolType _pendingToolType = RomBrowserToolType::PkmnChest;
-    char _resolvedPkmnChestPath[256] = { 0 };
-    bool _pkmnChestFound = false;
+    bool _toolsEmpty = false;
     bool _saveSettingsPending = false;
     GameLibraryService _gameLibraryService;
     std::unique_ptr<CoverRepository> _coverRepository;
@@ -136,8 +120,6 @@ private:
     void HandleNavigateTrigger();
     void HandleFolderLoadDoneTrigger();
     void HandleLaunchTrigger();
-    void HandleLaunchPkmnChestTrigger();
-    void HandlePkmnChestFoundTrigger();
     void HandleChangeDisplayModeTrigger();
     void HandleGotoSettingsScreenTrigger();
     void UpdateLastUsedFilepath();

@@ -73,16 +73,6 @@ public:
         _romBrowserController->SetDefaultFolder("");
     }
 
-    void LaunchCoverDownloader()
-    {
-        _romBrowserController->LaunchCoverDownloader();
-    }
-
-    void LaunchPkmnChest()
-    {
-        _romBrowserController->LaunchPkmnChest();
-    }
-
 private:
     IRomBrowserController* _romBrowserController;
     RomBrowserDisplaySettings _romBrowserDisplaySettings;

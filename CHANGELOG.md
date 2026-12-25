@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2.0.3] - Dynamic Tools Hub (`/_pico/tools/`) & Streamlined UI
+
+### Added
+- **Dynamic Tools Hub on the App Bar:** Replaced the hardcoded Pokéball button with a clean **Tools** wrench button (`/_pico/tools/`). Any `.nds` / `.dsi` utility placed inside `/_pico/tools/` (such as `pkmn-chest.nds`, `TwilightBoxart.nds`, `GodMode9i.nds`, etc.) appears automatically with its real icon, title, and banner, launches cleanly without applying cheats or overwriting `lastUsedFilePath`/`Recents`, and displays a clean prompt if `/_pico/tools/` is empty.
+
+### Changed
+- **Cleaner Game Panel (`Y`) & Settings Menu:** Removed the redundant PKMN-Chest button and `SELECT` shortcut from the per-game `Y` panel (which now focuses purely on that game's **Cheats** and **Favorite** toggle) and removed duplicate tool launchers from Settings (now 8 focused, labeled settings).
+
 ## [v2.0.2] - DSi Cache Fix, Redesigned Settings UI & Wi-Fi Cover Downloader
 
 ### Fixed

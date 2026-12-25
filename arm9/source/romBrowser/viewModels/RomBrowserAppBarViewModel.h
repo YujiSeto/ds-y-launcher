@@ -28,9 +28,9 @@ public:
         _romBrowserController->ShowDisplaySettings();
     }
 
-    void LaunchPkmnChest()
+    void ShowTools()
     {
-        _romBrowserController->LaunchPkmnChest();
+        _romBrowserController->ShowTools();
     }
 
     RomBrowserBrowseMode GetBrowseMode() const

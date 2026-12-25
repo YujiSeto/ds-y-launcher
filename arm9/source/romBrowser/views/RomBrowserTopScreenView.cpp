@@ -57,6 +57,9 @@ void RomBrowserTopScreenView::Update()
         case RomBrowserBrowseMode::Recents:
             _statusBarView->SetModeTitle(u"Recent Games");
             break;
+        case RomBrowserBrowseMode::Tools:
+            _statusBarView->SetModeTitle(u"Tools");
+            break;
         case RomBrowserBrowseMode::Folder:
         default:
             _statusBarView->SetModeTitle(nullptr);

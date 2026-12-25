@@ -111,25 +111,6 @@ void CheatsViewModel::Close()
     _romBrowserController->HideGameInfo();
 }
 
-void CheatsViewModel::LaunchPkmnChest()
-{
-    _categoryStack.fill({ nullptr, 0 });
-
-    if (_changed)
-    {
-        _changed = false;
-        // Save which cheats are enabled/disabled before launching PKMN-Chest
-        _romBrowserController->GetIoTaskQueue()->Enqueue(
-            [romBrowserController = _romBrowserController, cheats = move(_cheats)] (const vu8& cancelRequested)
-            {
-                romBrowserController->GetCheatRepository().UpdateEnabledCheatsForGame(cheats);
-                return TaskResult<void>::Completed();
-            });
-    }
-
-    _romBrowserController->LaunchPkmnChest();
-}
-
 void CheatsViewModel::DisableAllCheats()
 {
     if (_state == State::DisplayCheats)

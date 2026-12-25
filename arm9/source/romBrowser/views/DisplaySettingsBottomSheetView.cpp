@@ -59,9 +59,7 @@ static constexpr const char16_t* sItemNames[DisplaySettingsBottomSheetView::ITEM
     u"UI Sound FX",
     u"Top Status Bar",
     u"Brightness",
-    u"Startup Folder",
-    u"Download Covers",
-    u"PKMN-Chest"
+    u"Startup Folder"
 };
 
 DisplaySettingsBottomSheetView::DisplaySettingsBottomSheetView(
@@ -214,16 +212,6 @@ void DisplaySettingsBottomSheetView::RefreshRow(int visibleIdx, int itemIdx)
             }
             break;
         }
-        case ItemDownloadCovers:
-        {
-            _valueLabels[visibleIdx]->SetText(u"Wi-Fi >");
-            break;
-        }
-        case ItemPkmnChest:
-        {
-            _valueLabels[visibleIdx]->SetText(u"Launch >");
-            break;
-        }
         default:
         {
             _valueLabels[visibleIdx]->SetText(u"");
@@ -265,12 +253,6 @@ void DisplaySettingsBottomSheetView::UpdateHintForSelectedItem()
             _hintLabel->SetText(buf);
             break;
         }
-        case ItemDownloadCovers:
-            _hintLabel->SetText(u"Download boxart via Wi-Fi (TwilightBoxart)");
-            break;
-        case ItemPkmnChest:
-            _hintLabel->SetText(u"Launch Pokemon Gen 3-5 save editor");
-            break;
         default:
             _hintLabel->SetText(u"D-Pad: Navigate   A: Change   B: Close");
             break;
@@ -282,8 +264,6 @@ bool DisplaySettingsBottomSheetView::IsItemValueAccent(int itemIdx) const
     switch (itemIdx)
     {
         case ItemTheme:
-        case ItemDownloadCovers:
-        case ItemPkmnChest:
             return true;
         case ItemBootSplash:
             return _viewModel->GetShowSplash();
@@ -443,12 +423,6 @@ void DisplaySettingsBottomSheetView::ActivateItem(int itemIdx, int tapX)
             _dirty = true;
             break;
         }
-        case ItemDownloadCovers:
-            _viewModel->LaunchCoverDownloader();
-            break;
-        case ItemPkmnChest:
-            _viewModel->LaunchPkmnChest();
-            break;
         default:
             break;
     }

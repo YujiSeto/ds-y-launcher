@@ -14,7 +14,7 @@ class DisplaySettingsBottomSheetView : public BottomSheetView
 
 public:
     static constexpr int VISIBLE_ROWS = 5;
-    static constexpr int ITEM_COUNT = 10;
+    static constexpr int ITEM_COUNT = 8;
 
     void InitVram(const VramContext& vramContext) override;
     void Update() override;
@@ -47,9 +47,7 @@ private:
         ItemUiSfx,
         ItemStatusBar,
         ItemBrightness,
-        ItemStartupFolder,
-        ItemDownloadCovers,
-        ItemPkmnChest
+        ItemStartupFolder
     };
 
     DisplaySettingsViewModel* _viewModel;

@@ -10,7 +10,6 @@
 #include "upIcon.h"
 #include "smallHeartIcon.h"
 #include "smallHeartIconFilled.h"
-#include "pkmnChestIcon.h"
 #include "checkboxChecked.h"
 #include "checkboxUnchecked.h"
 #include "cheatSelector.h"
@@ -29,14 +28,11 @@
 #define DESCRIPTION_LABEL_X         16
 #define DESCRIPTION_LABEL_Y         147
 
-#define UP_BUTTON_X                 148
+#define UP_BUTTON_X                 180
 #define UP_BUTTON_Y                 (TITLE_LABEL_Y - 7)
 
-#define FAVORITE_BUTTON_X           180
+#define FAVORITE_BUTTON_X           212
 #define FAVORITE_BUTTON_Y           (TITLE_LABEL_Y - 7)
-
-#define PKMN_CHEST_BUTTON_X         212
-#define PKMN_CHEST_BUTTON_Y         (TITLE_LABEL_Y - 7)
 
 #define LIST_X                      16
 #define LIST_Y                      36
@@ -58,11 +54,6 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
         md::sys::color::surfaceContainerLow,
         materialColorScheme))
     , _favoriteButton(IconButton2DView::CreateShared(
-        IconButtonView::Type::Standard,
-        IconButtonView::State::NoToggle,
-        md::sys::color::surfaceContainerLow,
-        materialColorScheme))
-    , _pkmnChestButton(IconButton2DView::CreateShared(
         IconButtonView::Type::Standard,
         IconButtonView::State::NoToggle,
         md::sys::color::surfaceContainerLow,
@@ -95,12 +86,7 @@ CheatsBottomSheetView::CheatsBottomSheetView(SharedPtr<CheatsViewModel> viewMode
                 : u"Add to Favorites [R]");
         }
     }, this);
-    _pkmnChestButton->SetAction([] (IconButtonView*, void* arg)
-    {
-        ((CheatsBottomSheetView*)arg)->_viewModel->LaunchPkmnChest();
-    }, this);
     AddChildTail(_favoriteButton.GetPointer());
-    AddChildTail(_pkmnChestButton.GetPointer());
 }
 
 void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
@@ -125,8 +111,6 @@ void CheatsBottomSheetView::InitVram(const VramContext& vramContext)
         _heartFilledIconVramOffset = LoadSprite(*objVramManager, smallHeartIconFilledTiles, smallHeartIconFilledTilesLen);
         _favoriteButton->SetGraphics(iconButtonVramToken);
         _favoriteButton->SetIconVramOffset(_viewModel->IsFavorite() ? _heartFilledIconVramOffset : _heartIconVramOffset);
-        _pkmnChestButton->SetGraphics(iconButtonVramToken);
-        _pkmnChestButton->SetIconVramOffset(LoadSprite(*objVramManager, pkmnChestIconTiles, pkmnChestIconTilesLen));
     }
 
     _objVramManager = vramContext.GetObjVramManager();
@@ -157,7 +141,6 @@ void CheatsBottomSheetView::Update()
     _upButton->SetPosition(UP_BUTTON_X, _position.y + UP_BUTTON_Y);
     _favoriteButton->SetPosition(FAVORITE_BUTTON_X, _position.y + FAVORITE_BUTTON_Y);
     _favoriteButton->SetIconVramOffset(_viewModel->IsFavorite() ? _heartFilledIconVramOffset : _heartIconVramOffset);
-    _pkmnChestButton->SetPosition(PKMN_CHEST_BUTTON_X, _position.y + PKMN_CHEST_BUTTON_Y);
     if (_viewModel->GetState() == CheatsViewModel::State::NoCheats && !_noCheatsInitialized)
     {
         _noCheatsInitialized = true;
@@ -196,11 +179,7 @@ void CheatsBottomSheetView::Update()
         }
     }
     const View* curFocus = _focusManager->GetCurrentFocus().GetPointer();
-    int headerFocusId = 0;
-    if (curFocus == _favoriteButton.GetPointer())
-        headerFocusId = 1;
-    else if (curFocus == _pkmnChestButton.GetPointer())
-        headerFocusId = 2;
+    int headerFocusId = (curFocus == _favoriteButton.GetPointer()) ? 1 : 0;
 
     if (headerFocusId != _headerFocusId)
     {
@@ -210,10 +189,6 @@ void CheatsBottomSheetView::Update()
             _descriptionLabel->SetText(_viewModel->IsFavorite()
                 ? u"Remove from Favorites [R]"
                 : u"Add to Favorites [R]");
-        }
-        else if (_headerFocusId == 2)
-        {
-            _descriptionLabel->SetText(u"Open PKMN-Chest (Save Editor) [SELECT]");
         }
         else if (_viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
         {
@@ -300,7 +275,6 @@ void CheatsBottomSheetView::Draw(GraphicsContext& graphicsContext)
             _upButton->Draw(graphicsContext);
         }
         _favoriteButton->Draw(graphicsContext);
-        _pkmnChestButton->Draw(graphicsContext);
     }
     graphicsContext.SetPriority(oldPrio);
     graphicsContext.ResetClipArea();
@@ -328,16 +302,6 @@ SharedPtr<View> CheatsBottomSheetView::MoveFocus(const SharedPtr<View>& currentF
     {
         if (direction == FocusMoveDirection::Left && _viewModel->IsInSubCategory())
             return _upButton;
-        else if (direction == FocusMoveDirection::Right)
-            return _pkmnChestButton;
-        else if (direction == FocusMoveDirection::Down &&
-                 _viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
-            return _cheatListRecycler->MoveFocus(currentFocus, direction, this);
-    }
-    else if (source == _pkmnChestButton.GetPointer())
-    {
-        if (direction == FocusMoveDirection::Left)
-            return _favoriteButton;
         else if (direction == FocusMoveDirection::Down &&
                  _viewModel->GetState() == CheatsViewModel::State::DisplayCheats)
             return _cheatListRecycler->MoveFocus(currentFocus, direction, this);
@@ -372,11 +336,6 @@ bool CheatsBottomSheetView::HandleInput(const InputProvider& inputProvider, Focu
                 ? u"Remove from Favorites [R]"
                 : u"Add to Favorites [R]");
         }
-        return true;
-    }
-    else if (inputProvider.Triggered(InputKey::Select))
-    {
-        _viewModel->LaunchPkmnChest();
         return true;
     }
     return false;

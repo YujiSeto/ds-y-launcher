@@ -66,43 +66,23 @@ void RomBrowserController::ShowRecents()
     _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
 }
 
+void RomBrowserController::ShowTools()
+{
+    if (_browseMode == RomBrowserBrowseMode::Tools)
+    {
+        NavigateUp();
+        return;
+    }
+    UiSfx::Play(UiSfx::Sound::Confirm);
+    _pendingBrowseMode = RomBrowserBrowseMode::Tools;
+    _stateMachine.Fire(RomBrowserStateTrigger::Navigate);
+}
+
 void RomBrowserController::LaunchFile(const FileInfo& fileInfo)
 {
     UiSfx::Play(UiSfx::Sound::Launch);
     _triggerFileInfo = FileInfo(fileInfo);
     _stateMachine.Fire(RomBrowserStateTrigger::Launch);
-}
-
-void RomBrowserController::LaunchPkmnChest()
-{
-    UiSfx::Play(UiSfx::Sound::Confirm);
-    _pendingToolType = RomBrowserToolType::PkmnChest;
-    if (_saveSettingsPending)
-    {
-        _saveSettingsPending = false;
-        _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
-        {
-            _appSettingsService->Save();
-            return TaskResult<void>::Completed();
-        });
-    }
-    _stateMachine.Fire(RomBrowserStateTrigger::LaunchPkmnChest);
-}
-
-void RomBrowserController::LaunchCoverDownloader()
-{
-    UiSfx::Play(UiSfx::Sound::Confirm);
-    _pendingToolType = RomBrowserToolType::CoverDownloader;
-    if (_saveSettingsPending)
-    {
-        _saveSettingsPending = false;
-        _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
-        {
-            _appSettingsService->Save();
-            return TaskResult<void>::Completed();
-        });
-    }
-    _stateMachine.Fire(RomBrowserStateTrigger::LaunchPkmnChest);
 }
 
 void RomBrowserController::HidePkmnChestNotFound()
@@ -289,22 +269,14 @@ void RomBrowserController::Update()
             if (_navigateTask.GetTask().IsCompletedSuccessfully())
             {
                 _navigateTask.Dispose();
-                _stateMachine.Fire(RomBrowserStateTrigger::FolderLoadDone);
-            }
-            break;
-        }
-        case RomBrowserState::CheckingPkmnChest:
-        {
-            if (_pkmnChestLookupTask.GetTask().IsCompletedSuccessfully())
-            {
-                _pkmnChestLookupTask.Dispose();
-                if (_pkmnChestFound)
+                if (_toolsEmpty)
                 {
-                    _stateMachine.Fire(RomBrowserStateTrigger::PkmnChestFound);
+                    _toolsEmpty = false;
+                    _stateMachine.Fire(RomBrowserStateTrigger::PkmnChestNotFound);
                 }
                 else
                 {
-                    _stateMachine.Fire(RomBrowserStateTrigger::PkmnChestNotFound);
+                    _stateMachine.Fire(RomBrowserStateTrigger::FolderLoadDone);
                 }
             }
             break;
@@ -331,14 +303,6 @@ void RomBrowserController::HandleTrigger()
 
         case RomBrowserStateTrigger::Launch:
             HandleLaunchTrigger();
-            break;
-
-        case RomBrowserStateTrigger::LaunchPkmnChest:
-            HandleLaunchPkmnChestTrigger();
-            break;
-
-        case RomBrowserStateTrigger::PkmnChestFound:
-            HandlePkmnChestFoundTrigger();
             break;
 
         case RomBrowserStateTrigger::ChangeDisplayMode:
@@ -387,6 +351,7 @@ void RomBrowserController::HandleNavigateTrigger()
         _gameLibraryService.Load();
 
         u64 startTick = gTickCounter.GetValue();
+        auto prevBrowseMode = _browseMode;
         _browseMode = _pendingBrowseMode;
         _navigateFileName = nullptr;
         SdFolderFactory sdFolderFactory { &_fileTypeProvider };
@@ -406,6 +371,80 @@ void RomBrowserController::HandleNavigateTrigger()
             for (u32 i = 0; i < count; i++)
                 paths[i] = _gameLibraryService.GetRecentPath(i);
             _newSdFolder = sdFolderFactory.CreateFromFilePaths(paths, count);
+        }
+        else if (_browseMode == RomBrowserBrowseMode::Tools)
+        {
+            static constexpr u32 MaxTools = 32;
+            auto toolPaths = std::make_unique<String<char, 256>[]>(MaxTools);
+            const char* pathPtrs[MaxTools];
+            u32 count = 0;
+
+            auto toolsDir = std::make_unique<DIR>();
+            auto entryInfo = std::make_unique<FILINFO>();
+            auto subDir = std::make_unique<DIR>();
+            auto subInfo = std::make_unique<FILINFO>();
+
+            auto isToolNds = [](const char* name) -> bool
+            {
+                if (!name || name[0] == '.')
+                    return false;
+                const char* dot = strrchr(name, '.');
+                return dot && (!strcasecmp(dot, ".nds") || !strcasecmp(dot, ".dsi"));
+            };
+
+            if (f_opendir(toolsDir.get(), "/_pico/tools") == FR_OK)
+            {
+                while (count < MaxTools && f_readdir(toolsDir.get(), entryInfo.get()) == FR_OK && entryInfo->fname[0] != '\0')
+                {
+                    if ((entryInfo->fattrib & AM_HID) || entryInfo->fname[0] == '.')
+                        continue;
+
+                    if (entryInfo->fattrib & AM_DIR)
+                    {
+                        char subPath[256];
+                        StringUtil::Copy(subPath, "/_pico/tools/", sizeof(subPath));
+                        strlcat(subPath, entryInfo->fname, sizeof(subPath));
+                        if (f_opendir(subDir.get(), subPath) == FR_OK)
+                        {
+                            while (count < MaxTools && f_readdir(subDir.get(), subInfo.get()) == FR_OK && subInfo->fname[0] != '\0')
+                            {
+                                if (!(subInfo->fattrib & AM_DIR) && isToolNds(subInfo->fname))
+                                {
+                                    char full[256];
+                                    StringUtil::Copy(full, subPath, sizeof(full));
+                                    strlcat(full, "/", sizeof(full));
+                                    strlcat(full, subInfo->fname, sizeof(full));
+                                    toolPaths[count] = full;
+                                    pathPtrs[count] = toolPaths[count].GetString();
+                                    count++;
+                                }
+                            }
+                            f_closedir(subDir.get());
+                        }
+                    }
+                    else if (isToolNds(entryInfo->fname))
+                    {
+                        char full[256];
+                        StringUtil::Copy(full, "/_pico/tools/", sizeof(full));
+                        strlcat(full, entryInfo->fname, sizeof(full));
+                        toolPaths[count] = full;
+                        pathPtrs[count] = toolPaths[count].GetString();
+                        count++;
+                    }
+                }
+                f_closedir(toolsDir.get());
+            }
+
+            if (count == 0)
+            {
+                _toolsEmpty = true;
+                _browseMode = prevBrowseMode;
+            }
+            else
+            {
+                _toolsEmpty = false;
+                _newSdFolder = sdFolderFactory.CreateFromFilePaths(pathPtrs, count);
+            }
         }
         else
         {
@@ -526,88 +565,23 @@ void RomBrowserController::HandleFolderLoadDoneTrigger()
 void RomBrowserController::HandleLaunchTrigger()
 {
     LOG_DEBUG("RomBrowserStateTrigger::Launch\n");
-    _ioTaskQueue->Enqueue([this] (const vu8& cancelRequested)
+    bool isTool = (_browseMode == RomBrowserBrowseMode::Tools);
+    _ioTaskQueue->Enqueue([this, isTool] (const vu8& cancelRequested)
     {
-        UpdateLastUsedFilepath();
-        SetPicoLoaderParams();
-        LoadCheats();
-        return TaskResult<void>::Completed();
-    });
-}
-
-void RomBrowserController::HandleLaunchPkmnChestTrigger()
-{
-    LOG_DEBUG("RomBrowserStateTrigger::LaunchPkmnChest (tool=%d)\n", (int)_pendingToolType);
-    _pkmnChestFound = false;
-    _resolvedPkmnChestPath[0] = 0;
-    auto toolType = _pendingToolType;
-    _pkmnChestLookupTask = _ioTaskQueue->Enqueue([this, toolType] (const vu8& cancelRequested)
-    {
-        auto fileInfo = std::make_unique<FILINFO>();
-        if (toolType == RomBrowserToolType::CoverDownloader)
+        if (isTool)
         {
-            const char* configuredPath = _appSettingsService->GetAppSettings().coverDownloaderPath.GetString();
-            const char* candidates[] =
-            {
-                configuredPath,
-                "/_pico/tools/TwilightBoxart.nds",
-                "/_pico/tools/TwilightBoxart-DS-DSi.nds",
-                "/_nds/TwilightBoxart.nds",
-                "/_nds/TwilightBoxart-DS-DSi.nds",
-                "/TwilightBoxart-DS-DSi.nds",
-                "/TwilightBoxart.nds"
-            };
-            for (const char* candidate : candidates)
-            {
-                if (candidate == nullptr || candidate[0] == '\0')
-                    continue;
-                if (f_stat(candidate, fileInfo.get()) == FR_OK && !(fileInfo->fattrib & AM_DIR))
-                {
-                    StringUtil::Copy(_resolvedPkmnChestPath, candidate, sizeof(_resolvedPkmnChestPath));
-                    _pkmnChestFound = true;
-                    break;
-                }
-            }
+            BuildFullPath(_triggerFileInfo, _navigatePath, sizeof(_navigatePath));
+            pload_setCheatData(nullptr);
+            SetPicoLoaderParams();
         }
         else
         {
-            const char* configuredPath = _appSettingsService->GetAppSettings().pkmnChestPath.GetString();
-            const char* candidates[] =
-            {
-                configuredPath,
-                "/_pico/tools/pkmn-chest.nds",
-                "/_nds/pkmn-chest/pkmn-chest.nds",
-                "/_nds/pkmn-chest.nds",
-                "/pkmn-chest.nds"
-            };
-            for (const char* candidate : candidates)
-            {
-                if (candidate == nullptr || candidate[0] == '\0')
-                    continue;
-                if (f_stat(candidate, fileInfo.get()) == FR_OK && !(fileInfo->fattrib & AM_DIR))
-                {
-                    StringUtil::Copy(_resolvedPkmnChestPath, candidate, sizeof(_resolvedPkmnChestPath));
-                    _pkmnChestFound = true;
-                    break;
-                }
-            }
+            UpdateLastUsedFilepath();
+            SetPicoLoaderParams();
+            LoadCheats();
         }
-
         return TaskResult<void>::Completed();
     });
-}
-
-void RomBrowserController::HandlePkmnChestFoundTrigger()
-{
-    LOG_DEBUG("RomBrowserStateTrigger::PkmnChestFound (%s)\n", _resolvedPkmnChestPath);
-    UiSfx::Play(UiSfx::Sound::Launch);
-    auto loadParams = pload_getLoadParams();
-    loadParams->savePath[0] = 0;
-    loadParams->arguments[0] = 0;
-    loadParams->argumentsLength = 0;
-    StringUtil::Copy(loadParams->romPath, _resolvedPkmnChestPath, sizeof(loadParams->romPath));
-    pload_setCheatData(nullptr);
-    gProcessManager.Goto<PicoLoaderProcess>();
 }
 
 void RomBrowserController::HandleChangeDisplayModeTrigger()
