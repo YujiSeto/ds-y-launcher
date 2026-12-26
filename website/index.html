@@ -1203,7 +1203,7 @@
           <div class="card">
             <div class="card-icon">🔧</div>
             <h3 data-i18n="f2_t">Dynamic Tools Hub</h3>
-            <p data-i18n="f2_d">Drop any .nds utility (PKMN-Chest, TwilightBoxart Wi-Fi cover downloader, GodMode9i) into /_pico/tools/ and launch it cleanly with its real icon and banner.</p>
+            <p data-i18n="f2_d">Drop any .nds utility (DS Y Checkpoint save manager &amp; MKDS editor, PKTool Pokémon Gen 1–5 editor, TwilightBoxart Wi-Fi cover downloader) into /_pico/tools/ and launch it cleanly with its real icon and banner.</p>
           </div>
           <div class="card">
             <div class="card-icon">📁</div>
@@ -1248,9 +1248,9 @@
               <ul class="dl-list">
                 <li>✓ <code>_picoboot.nds</code> — DS Y Launcher <span class="ver-str">v2.1.2</span> (DS Dark &amp; DS Light built in)</li>
                 <li>✓ <code>_pico/</code> — Pico Loader Enhanced v1.1.0 + official <code>aplist.bin</code> / <code>savelist.bin</code></li>
-                <li>✓ <code>_pico/tools/pkmn-chest.nds</code> — DSi/3DS fixed continuous build</li>
+                <li>✓ <code>_pico/tools/DSYCheckpoint.nds</code> — <a href="https://github.com/YujiSeto/ds-y-checkpoint" target="_blank" rel="noopener" style="text-decoration:underline;">DS Y Checkpoint v1.0.0</a> (Save Manager &amp; MKDS Editor)</li>
+                <li>✓ <code>_pico/tools/PKTool.nds</code> — <a href="https://github.com/pioacosta/PKTool" target="_blank" rel="noopener" style="text-decoration:underline;">PKTool v1.2.0</a> (Pokémon Gen 1–5 Save Editor &amp; Bank)</li>
                 <li>✓ <code>_pico/tools/TwilightBoxart.nds</code> — Wi-Fi cover downloader (v2.4.0)</li>
-                <li>✓ <code>_pico/tools/GodMode9i.nds</code> — File &amp; <code>.sav</code> backup manager (v3.10.0)</li>
                 <li>✓ <code>roms/</code> — ready for your Nintendo DS games</li>
               </ul>
             </div>
@@ -1306,9 +1306,9 @@
     ├── aplist.bin
     ├── savelist.bin
     ├── <b>tools/</b>                 ← Appears in Tools (🔧)
-    │   ├── pkmn-chest.nds
-    │   ├── TwilightBoxart.nds
-    │   └── GodMode9i.nds
+    │   ├── DSYCheckpoint.nds
+    │   ├── PKTool.nds
+    │   └── TwilightBoxart.nds
     └── covers/user/           ← Auto-filled via Wi-Fi</pre>
             <p style="font-size:0.82rem;color:var(--ink-muted);margin-top:12px;" data-i18n="mac_tip">
               <strong>macOS tip:</strong> When updating <code>_pico/</code> in Finder, hold <strong>Option</strong> and click <strong>Merge</strong> so your covers and settings are preserved—or just replace <code>_picoboot.nds</code>.
@@ -1516,7 +1516,7 @@
         f1_t: "Instant DS Dark & DS Light",
         f1_d: "Both monochrome themes live right inside _picoboot.nds. Toggle Dark or Light in Settings in ~0.25s without swapping files or even needing a themes folder.",
         f2_t: "Dynamic Tools Hub",
-        f2_d: "Drop any .nds utility (PKMN-Chest, TwilightBoxart Wi-Fi cover downloader, GodMode9i) into /_pico/tools/ and launch it cleanly with its real icon and banner.",
+        f2_d: "Drop any .nds utility (DS Y Checkpoint save manager & MKDS editor, PKTool Pokémon Gen 1–5 editor, TwilightBoxart Wi-Fi cover downloader) into /_pico/tools/ and launch it cleanly with its real icon and banner.",
         f3_t: "Games Folder Lock",
         f3_d: "Boots straight into your games folder (/roms) and keeps Back/B inside your library—hiding EmuNAND clutter (photo, shared2, sys, sha) and _picoboot.nds.",
         f4_t: "Pico Loader Enhanced",
@@ -1582,7 +1582,7 @@
         f1_t: "DS Dark & DS Light Instantâneo",
         f1_d: "Os dois temas ficam embutidos no próprio _picoboot.nds. Alterne entre Dark e Light nas Configurações em ~0,25s, sem trocar arquivos nem precisar de pasta themes.",
         f2_t: "Hub Dinâmico de Tools",
-        f2_d: "Jogue qualquer utilitário .nds (PKMN-Chest, TwilightBoxart para baixar capas via Wi-Fi, GodMode9i) em /_pico/tools/ e abra com ícone e banner reais.",
+        f2_d: "Jogue qualquer utilitário .nds (DS Y Checkpoint para saves e Mario Kart DS, PKTool para Pokémon Gen 1–5, TwilightBoxart para baixar capas via Wi-Fi) em /_pico/tools/ e abra com ícone e banner reais.",
         f3_t: "Trava na Pasta de Jogos",
         f3_d: "Abre direto na pasta /roms e mantém o botão Voltar/B dentro da sua biblioteca — ocultando pastas de EmuNAND (photo, shared2, sys, sha) e o _picoboot.nds.",
         f4_t: "Pico Loader Enhanced",
@@ -1698,9 +1698,9 @@
         { emoji: "🏁", short: "Mario Kart", title: "Mario Kart DS", sub: "Nintendo EAD", file: "Mario Kart DS.nds", bg: "#3a2528" }
       ],
       tools: [
-        { emoji: "🔴", short: "PKMN-Chest", title: "PKMN-Chest (Gen 3-5)", sub: "Universal-Team", file: "/_pico/tools/pkmn-chest.nds", bg: "#3a252a" },
-        { emoji: "🖼️", short: "Boxart", title: "TwilightBoxart DS/DSi", sub: "Wi-Fi Cover Downloader", file: "/_pico/tools/TwilightBoxart.nds", bg: "#262f3b" },
-        { emoji: "💾", short: "GodMode9i", title: "GodMode9i v3.10.0", sub: "File & Save (.sav) Manager", file: "/_pico/tools/GodMode9i.nds", bg: "#26332e" }
+        { emoji: "💾", short: "Checkpoint", title: "DS Y Checkpoint v1.0.0", sub: "Save Manager & MKDS Editor", file: "/_pico/tools/DSYCheckpoint.nds", bg: "#22332c" },
+        { emoji: "🔴", short: "PKTool", title: "PKTool v1.2.0 (Gen 1-5)", sub: "Pokémon Save Editor & Bank", file: "/_pico/tools/PKTool.nds", bg: "#3a252a" },
+        { emoji: "🖼️", short: "Boxart", title: "TwilightBoxart DS/DSi", sub: "Wi-Fi Cover Downloader", file: "/_pico/tools/TwilightBoxart.nds", bg: "#262f3b" }
       ]
     };
 

@@ -21,7 +21,7 @@
 
 ### Smart Library, Hubs & Tools
 - **Favorites & Recent Games Hubs:** Pin up to 32 favorite games (`/_pico/favorites.json`) and track your last 16 played games (`/_pico/recents.json`) right from the App Bar (`♥` and `🕒`).
-- **Dynamic Tools Hub (`/_pico/tools/`):** Tap the **Wrench (`Tools`)** button on the App Bar to view and launch any `.nds` utility placed in `/_pico/tools/` (e.g. **PKMN-Chest**, **TwilightBoxart** Wi-Fi Cover Downloader, **GodMode9i**) with real icons and banners—without overwriting your last game or polluting Recent Games.
+- **Dynamic Tools Hub (`/_pico/tools/`):** Tap the **Wrench (`Tools`)** button on the App Bar to view and launch any `.nds` utility placed in `/_pico/tools/` (e.g. **[DS Y Checkpoint](https://github.com/YujiSeto/ds-y-checkpoint)** save manager & Mario Kart DS editor, **[PKTool](https://github.com/pioacosta/PKTool)** Pokémon Gen 1–5 save editor, and **TwilightBoxart** Wi-Fi Cover Downloader) with real icons and banners—without overwriting your last game or polluting Recent Games.
 - **Games Folder Lock & Clean Browser:** Automatically opens your games folder (`/roms`, `/games`, `/nds`, or auto-detected) and keeps the Back arrow / `B` cleanly inside your library while hiding internal system/EmuNAND entries (`_pico`, `_nds`, `_picoboot.nds`, `photo`, `shared2`, `sys`, `sha`, etc.).
 - **Pico Loader Enhanced Support:** Configure your **In-Game Exit** return-to-launcher combo (e.g. `L+R+Right+SELECT`) and force **Game Language** (great for Japanese New 3DS LL systems) directly in Settings when using [Pico Loader Enhanced](https://github.com/rasalopa/pico-loader/releases).
 
@@ -32,7 +32,7 @@
 ### Option A — All-in-One DSpico SD Pack *(Recommended for First-Time Setup)*
 1. Download **`DS_Y_Launcher_DSpico_SD_Pack_v2.1.2.zip`** from the [Latest Release](https://github.com/YujiSeto/ds-y-launcher/releases/latest) (or via the [website](https://yujiseto.github.io/ds-y-launcher/)).
 2. Extract everything directly to the root of your FAT32 microSD card.
-   *(Already includes `_picoboot.nds`, Pico Loader Enhanced `v1.1.0` + `aplist.bin` / `savelist.bin`, fixed **PKMN-Chest** `git` build, **TwilightBoxart** Wi-Fi Cover Downloader, **GodMode9i** save/file manager, and an empty `roms/` folder!)*
+   *(Already includes `_picoboot.nds`, Pico Loader Enhanced `v1.1.0` + `aplist.bin` / `savelist.bin`, **[DS Y Checkpoint](https://github.com/YujiSeto/ds-y-checkpoint)** save manager & Mario Kart DS editor, **[PKTool](https://github.com/pioacosta/PKTool)** Pokémon Gen 1–5 save editor, **TwilightBoxart** Wi-Fi Cover Downloader, and an empty `roms/` folder!)*
 3. Copy your `.nds` games into `roms/`, insert the microSD into your DSpico, and play!
 
 ### Option B — Quick Launcher Update *(Already Have `_pico/` Configured)*
@@ -49,9 +49,9 @@
 │   ├── picoLoader7.bin         (included in SD Pack — Pico Loader Enhanced)
 │   ├── picoLoader9.bin         (included in SD Pack — Pico Loader Enhanced)
 │   ├── tools/
-│   │   ├── pkmn-chest.nds      (included in SD Pack — DSi/3DS fixed git build)
-│   │   ├── TwilightBoxart.nds  (included in SD Pack — Wi-Fi cover downloader)
-│   │   └── GodMode9i.nds       (included in SD Pack — file & .sav backup manager)
+│   │   ├── DSYCheckpoint.nds   (included in SD Pack — DS Save Manager & MKDS Editor)
+│   │   ├── PKTool.nds          (included in SD Pack — Pokémon Gen 1–5 Save Editor)
+│   │   └── TwilightBoxart.nds  (included in SD Pack — Wi-Fi cover downloader)
 │   ├── covers/user/            (auto-filled by TwilightBoxart over Wi-Fi)
 │   ├── settings.json           (auto-generated)
 │   ├── favorites.json          (auto-generated)
@@ -131,7 +131,7 @@ DS Y Launcher is a fork of [LNH-team/pico-launcher](https://github.com/LNH-team/
 - **Original Pico Launcher & Pico Loader (LNH Team):** [@Gericom](https://github.com/Gericom), [@XLuma](https://github.com/XLuma), [@Dartz150](https://github.com/Dartz150), [@lifehackerhansol](https://github.com/lifehackerhansol)
 - **DS Y Launcher:** [@YujiSeto](https://github.com/YujiSeto)
 - **Pico Loader Enhanced (In-Game Exit & API v4):** [@rasalopa](https://github.com/rasalopa/pico-loader) *(Zlib)*
-- **PKMN-Chest:** [Universal-Team](https://github.com/Universal-Team/pkmn-chest) *(GPL-3.0)*
+- **DS Y Checkpoint (Save Manager & Mario Kart DS Editor):** [@YujiSeto](https://github.com/YujiSeto/ds-y-checkpoint) *(MIT)*
+- **PKTool (Pokémon Gen 1–5 Save Editor):** [@pioacosta](https://github.com/pioacosta/PKTool) *(GPL-3.0)*
 - **TwilightBoxart (DS/DSi Wi-Fi Cover Downloader):** [@KirovAir](https://github.com/KirovAir/TwilightBoxart) *(GPL-3.0)*
-- **GodMode9i (File & Save Manager):** [DS-Homebrew](https://github.com/DS-Homebrew/GodMode9i) *(GPL-3.0)*
 - **Base Icons:** [icons8](https://icons8.com/)
