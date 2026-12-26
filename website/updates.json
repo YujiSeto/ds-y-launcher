@@ -23,11 +23,11 @@
     {
       "id": "updater",
       "name": "DS Y Updater",
-      "desc": "OTA Updater, Box Art Covers & dsy.local Drop",
-      "version": "v1.4.0",
+      "desc": "OTA Updates, Box Art Covers & Wi-Fi Drop",
+      "version": "v1.5.0",
       "dest": "/_pico/tools/DSYUpdater.nds",
-      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.4.0/DSYUpdater.nds",
-      "size": 1580544
+      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.5.0/DSYUpdater.nds",
+      "size": 1582592
     },
     {
       "id": "pktool",
@@ -37,15 +37,6 @@
       "dest": "/_pico/tools/PKTool.nds",
       "url": "https://github.com/pioacosta/PKTool/releases/download/v1.2.0/PKTool.nds",
       "size": 10535936
-    },
-    {
-      "id": "boxart",
-      "name": "TwilightBoxart",
-      "desc": "Wi-Fi Nintendo DS Game Cover Downloader",
-      "version": "v2.4.0",
-      "dest": "/_pico/tools/TwilightBoxart.nds",
-      "url": "https://github.com/KirovAir/TwilightBoxart/releases/download/2.4.0/TwilightBoxart-DS-DSi.nds",
-      "size": 2654720
     }
   ]
 }
