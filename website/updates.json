@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "packages": [
     {
       "id": "launcher",
@@ -23,19 +23,19 @@
     {
       "id": "updater",
       "name": "DS Y Updater",
-      "desc": "OTA Updates, Box Art Covers & Wi-Fi Drop",
-      "version": "v1.5.2",
+      "desc": "OTA Updates, Covers, Wi-Fi Drop & SD Explorer",
+      "version": "v1.6.0",
       "dest": "/_pico/tools/DSYUpdater.nds",
-      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.5.2/DSYUpdater.nds",
-      "size": 1584640
+      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.6.0/DSYUpdater.nds",
+      "size": 1598976
     },
     {
       "id": "pklab",
       "name": "DS Y PKLab",
       "desc": "Gen I-V Save Editor, Legality & SD Bank",
-      "version": "v1.0.0",
+      "version": "v1.0.1",
       "dest": "/_pico/tools/DSYPKLab.nds",
-      "url": "https://github.com/YujiSeto/ds-y-pklab/releases/download/v1.0.0/DSYPKLab.nds",
+      "url": "https://github.com/YujiSeto/ds-y-pklab/releases/download/v1.0.1/DSYPKLab.nds",
       "size": 10546176
     }
   ]
