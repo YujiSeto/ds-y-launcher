@@ -24,19 +24,19 @@
       "id": "updater",
       "name": "DS Y Updater",
       "desc": "OTA Updates, Box Art Covers & Wi-Fi Drop",
-      "version": "v1.5.0",
+      "version": "v1.5.1",
       "dest": "/_pico/tools/DSYUpdater.nds",
-      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.5.0/DSYUpdater.nds",
+      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.5.1/DSYUpdater.nds",
       "size": 1582592
     },
     {
-      "id": "pktool",
-      "name": "PKTool (Pokemon)",
-      "desc": "Gen 1-5 Save Editor, Legality & SD Bank",
-      "version": "v1.2.0",
-      "dest": "/_pico/tools/PKTool.nds",
-      "url": "https://github.com/pioacosta/PKTool/releases/download/v1.2.0/PKTool.nds",
-      "size": 10535936
+      "id": "pklab",
+      "name": "DS Y PKLab",
+      "desc": "Gen I-V Save Editor, Legality & SD Bank",
+      "version": "v1.0.0",
+      "dest": "/_pico/tools/DSYPKLab.nds",
+      "url": "https://github.com/YujiSeto/ds-y-pklab/releases/download/v1.0.0/DSYPKLab.nds",
+      "size": 10546176
     }
   ]
 }
