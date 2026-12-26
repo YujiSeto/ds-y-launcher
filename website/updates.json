@@ -24,10 +24,10 @@
       "id": "updater",
       "name": "DS Y Updater",
       "desc": "OTA Updates, Box Art Covers & Wi-Fi Drop",
-      "version": "v1.5.1",
+      "version": "v1.5.2",
       "dest": "/_pico/tools/DSYUpdater.nds",
-      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.5.1/DSYUpdater.nds",
-      "size": 1582592
+      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.5.2/DSYUpdater.nds",
+      "size": 1584640
     },
     {
       "id": "pklab",
