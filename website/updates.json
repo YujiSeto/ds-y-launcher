@@ -44,7 +44,7 @@
       "desc": "Wi-Fi Nintendo DS Game Cover Downloader",
       "version": "v2.4.0",
       "dest": "/_pico/tools/TwilightBoxart.nds",
-      "url": "https://github.com/KirovAir/TwilightBoxart/releases/download/2.4.0/TwilightBoxart.nds",
+      "url": "https://github.com/KirovAir/TwilightBoxart/releases/download/2.4.0/TwilightBoxart-DS-DSi.nds",
       "size": 2654720
     }
   ]
