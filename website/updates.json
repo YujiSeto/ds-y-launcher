@@ -23,11 +23,11 @@
     {
       "id": "updater",
       "name": "DS Y Updater",
-      "desc": "OTA GitHub Updater & Wi-Fi Drop (dsy.local + QR)",
-      "version": "v1.1.0",
+      "desc": "OTA Updater, Wi-Fi Setup & dsy.local + QR Drop",
+      "version": "v1.2.0",
       "dest": "/_pico/tools/DSYUpdater.nds",
-      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.1.0/DSYUpdater.nds",
-      "size": 1526784
+      "url": "https://github.com/YujiSeto/ds-y-updater/releases/download/v1.2.0/DSYUpdater.nds",
+      "size": 1541120
     },
     {
       "id": "pktool",
